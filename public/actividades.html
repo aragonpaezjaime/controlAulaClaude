@@ -80,9 +80,68 @@
             display: block;
         }
 
+        /* Barra sticky de navegación entre actividades */
+        .nav-actividades-sticky {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(135deg, rgba(31,41,55,0.95), rgba(17,24,39,0.95));
+            border: 2px solid var(--accent-purple);
+            border-radius: 12px;
+            padding: 12px 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-actividades-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .nav-actividades-info {
+            flex: 1;
+            text-align: center;
+        }
+
+        .nav-titulo {
+            font-weight: 800;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .nav-subtitulo {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        .nav-actividades-row button {
+            padding: 8px 16px;
+            border: 2px solid var(--accent-purple);
+            border-radius: 8px;
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--text-primary);
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .nav-actividades-row button:hover {
+            background: var(--accent-purple);
+            color: white;
+        }
+
+        .nav-actividades-row button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
         .grilla-header {
             display: grid;
-            grid-template-columns: 50px 1fr 150px 200px 150px;
+            grid-template-columns: 50px 1fr 150px 200px 150px 80px;
             gap: 15px;
             padding: 15px;
             background: rgba(139, 92, 246, 0.2);
@@ -94,7 +153,7 @@
 
         .grilla-row {
             display: grid;
-            grid-template-columns: 50px 1fr 150px 200px 150px;
+            grid-template-columns: 50px 1fr 150px 200px 150px 80px;
             gap: 15px;
             padding: 15px;
             background: rgba(31, 41, 55, 0.5);
@@ -173,28 +232,26 @@
             color: #6b7280;
         }
 
-        .btn-guardar-calificaciones {
-            width: 100%;
-            padding: 15px;
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: white;
-            border: 2px solid #10b981;
-            border-radius: 12px;
-            font-weight: 800;
-            font-size: 1.1rem;
-            cursor: pointer;
-            margin-top: 20px;
-            transition: all 0.3s ease;
+        /* Indicador de estado de guardado */
+        .save-status {
+            font-size: 0.8rem;
+            text-align: center;
+            min-height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
-        .btn-guardar-calificaciones:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 30px rgba(16, 185, 129, 0.4);
+        .save-status.saving {
+            color: #f59e0b;
         }
 
-        .btn-guardar-calificaciones:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
+        .save-status.saved {
+            color: #10b981;
+        }
+
+        .save-status.error {
+            color: #ef4444;
         }
 
         .stats-cards {
@@ -231,8 +288,17 @@
                 gap: 10px;
             }
 
-            .feedback-column {
+            .feedback-column, .status-column {
                 display: none;
+            }
+
+            .nav-actividades-row {
+                flex-wrap: wrap;
+            }
+
+            .nav-actividades-info {
+                order: -1;
+                width: 100%;
             }
         }
     </style>
@@ -265,6 +331,18 @@
                 <!-- Las actividades se cargarán aquí -->
             </div>
 
+            <!-- Barra sticky de navegación entre actividades -->
+            <div id="nav-actividades" class="nav-actividades-sticky" style="display: none;">
+                <div class="nav-actividades-row">
+                    <button id="btn-anterior" onclick="actividadAnterior()">← Anterior</button>
+                    <div class="nav-actividades-info">
+                        <div class="nav-titulo">📌 <span id="nav-titulo-text"></span> | <span id="nav-puntos-text"></span>pts</div>
+                        <div class="nav-subtitulo">Actividad <span id="nav-posicion"></span> de <span id="nav-total"></span> · <span id="nav-fecha"></span></div>
+                    </div>
+                    <button id="btn-siguiente" onclick="actividadSiguiente()">Siguiente →</button>
+                </div>
+            </div>
+
             <!-- Sección de calificación -->
             <div id="calificacion-section" class="calificacion-section">
                 <h2 style="color: var(--text-primary); margin-bottom: 20px;">
@@ -292,15 +370,12 @@
                     <div>Calificación</div>
                     <div class="feedback-column">Feedback</div>
                     <div>XP a Ganar</div>
+                    <div class="status-column">Estado</div>
                 </div>
 
                 <div id="grilla-calificaciones">
                     <!-- La grilla se cargará aquí -->
                 </div>
-
-                <button id="btn-guardar" class="btn-guardar-calificaciones" onclick="guardarCalificaciones()">
-                    💾 Guardar Calificaciones
-                </button>
             </div>
         </div>
     </div>
@@ -337,6 +412,8 @@
         let actividadSeleccionada = null;
         let alumnos = [];
         let actividades = [];
+        let indiceActividadActual = -1;
+        let actividadesOrdenadas = []; // Ordenadas por fecha para navegación
 
         // ============================================
         // INICIALIZACIÓN
@@ -389,6 +466,10 @@
 
                 if (data.success) {
                     actividades = data.data;
+                    // Ordenar por fechaCreacion asc para navegación
+                    actividadesOrdenadas = [...actividades].sort((a, b) =>
+                        new Date(a.fechaCreacion || a.fecha) - new Date(b.fechaCreacion || b.fecha)
+                    );
                     renderizarActividades();
                 }
             } catch (error) {
@@ -459,10 +540,13 @@
         // SELECCIÓN DE ACTIVIDAD Y CALIFICACIÓN
         // ============================================
 
-        async function seleccionarActividad(actividadId) {
+        async function seleccionarActividad(actividadId, mantenerScroll = false) {
             actividadSeleccionada = actividades.find(a => a._id === actividadId);
 
             if (!actividadSeleccionada) return;
+
+            // Actualizar índice para navegación
+            indiceActividadActual = actividadesOrdenadas.findIndex(a => a._id === actividadId);
 
             // Actualizar UI
             renderizarActividades();
@@ -470,12 +554,17 @@
             document.getElementById('actividad-seleccionada-titulo').textContent = actividadSeleccionada.titulo;
             document.getElementById('puntos-maximos').textContent = actividadSeleccionada.puntosMaximos;
 
+            // Mostrar y actualizar barra de navegación
+            actualizarNavBar();
+
             // Cargar calificaciones existentes
             await cargarCalificacionesExistentes(actividadId);
             renderizarGrillaCalificacion();
 
-            // Scroll a la sección
-            document.getElementById('calificacion-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            // Scroll a la sección (solo si no se pide mantener)
+            if (!mantenerScroll) {
+                document.getElementById('calificacion-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
         }
 
         async function cargarCalificacionesExistentes(actividadId) {
@@ -537,6 +626,7 @@
                         <div class="xp-preview zero" id="xp-preview-${alumno._id}">
                             ${calif ? `+${calif.xpGanado} XP` : '0 XP'}
                         </div>
+                        <div class="save-status status-column" id="status-${alumno._id}"></div>
                     </div>
                 `;
             }).join('');
@@ -549,6 +639,21 @@
                         calcularXPTiempoReal(alumno._id, input.value);
                     }
                 }
+            });
+
+            // Agregar event listeners para autoguardado
+            document.querySelectorAll('.calificacion-input').forEach(input => {
+                input.addEventListener('blur', () => {
+                    const alumnoId = input.dataset.alumnoId;
+                    guardarCalificacionIndividual(alumnoId);
+                });
+            });
+
+            document.querySelectorAll('.feedback-input').forEach(input => {
+                input.addEventListener('blur', () => {
+                    const alumnoId = input.dataset.alumnoId;
+                    guardarCalificacionIndividual(alumnoId);
+                });
             });
         }
 
@@ -573,76 +678,115 @@
         }
 
         // ============================================
-        // GUARDAR CALIFICACIONES
+        // AUTOGUARDADO INDIVIDUAL
         // ============================================
 
-        async function guardarCalificaciones() {
-            const calificaciones = [];
-            let hayCalificaciones = false;
+        async function guardarCalificacionIndividual(alumnoId) {
+            const inputCalif = document.querySelector(`input.calificacion-input[data-alumno-id="${alumnoId}"]`);
+            const inputFeedback = document.querySelector(`input.feedback-input[data-alumno-id="${alumnoId}"]`);
+            const statusEl = document.getElementById(`status-${alumnoId}`);
 
-            alumnos.forEach(alumno => {
-                const inputCalif = document.querySelector(`input.calificacion-input[data-alumno-id="${alumno._id}"]`);
-                const inputFeedback = document.querySelector(`input.feedback-input[data-alumno-id="${alumno._id}"]`);
+            const calificacion = parseFloat(inputCalif.value);
+            const feedback = inputFeedback ? inputFeedback.value.trim() : '';
 
-                const calificacion = parseFloat(inputCalif.value);
-                const feedback = inputFeedback.value.trim();
+            // No guardar si no hay calificación válida
+            if (isNaN(calificacion) || calificacion < 0) return;
 
-                if (!isNaN(calificacion) && calificacion > 0) {
-                    hayCalificaciones = true;
-                    calificaciones.push({
-                        alumnoId: alumno._id,
-                        calificacion,
-                        feedback
-                    });
-                }
-            });
-
-            if (!hayCalificaciones) {
-                mostrarError('Debes ingresar al menos una calificación');
-                return;
+            // Si calificación es 0 y no había existente, no guardar
+            if (calificacion === 0) {
+                const alumno = alumnos.find(a => a._id === alumnoId);
+                if (!alumno || !alumno.calificacionExistente) return;
             }
 
-            // Confirmar
-            if (!confirm(`¿Guardar ${calificaciones.length} calificaciones?`)) {
-                return;
-            }
-
-            // Deshabilitar botón
-            const btn = document.getElementById('btn-guardar');
-            btn.disabled = true;
-            btn.textContent = '⏳ Guardando...';
+            // Mostrar estado de guardado
+            statusEl.textContent = '⏳';
+            statusEl.className = 'save-status saving status-column';
 
             try {
                 const response = await fetch(`${API_URL}/actividades/${actividadSeleccionada._id}/calificar`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ calificaciones })
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        calificaciones: [{
+                            alumnoId,
+                            calificacion,
+                            feedback
+                        }]
+                    })
                 });
 
                 const data = await response.json();
 
                 if (data.success) {
-                    mostrarExito(`✅ ${data.data.resultados.exitosos.length} calificaciones guardadas`);
+                    statusEl.textContent = '✅';
+                    statusEl.className = 'save-status saved status-column';
 
-                    if (data.data.resultados.errores.length > 0) {
-                        console.warn('Errores:', data.data.resultados.errores);
+                    // Actualizar calificación existente en memoria
+                    const alumno = alumnos.find(a => a._id === alumnoId);
+                    if (alumno) {
+                        alumno.calificacionExistente = { calificacion, feedback, xpGanado: Math.round((calificacion / 10) * actividadSeleccionada.puntosMaximos) };
                     }
 
-                    // Recargar calificaciones
-                    await cargarCalificacionesExistentes(actividadSeleccionada._id);
-                    renderizarGrillaCalificacion();
+                    // Actualizar contador de calificados
+                    const calificados = alumnos.filter(a => a.calificacionExistente).length;
+                    document.getElementById('alumnos-calificados').textContent = calificados;
+
+                    // Limpiar después de 3s
+                    setTimeout(() => {
+                        statusEl.textContent = '';
+                        statusEl.className = 'save-status status-column';
+                    }, 3000);
                 } else {
-                    mostrarError(data.message || 'Error al guardar');
+                    statusEl.textContent = '❌';
+                    statusEl.className = 'save-status error status-column';
                 }
             } catch (error) {
-                console.error('Error:', error);
-                mostrarError('Error al guardar las calificaciones');
-            } finally {
-                btn.disabled = false;
-                btn.textContent = '💾 Guardar Calificaciones';
+                console.error('Error al guardar:', error);
+                statusEl.textContent = '❌';
+                statusEl.className = 'save-status error status-column';
             }
+        }
+
+        // ============================================
+        // NAVEGACIÓN ENTRE ACTIVIDADES (BARRA STICKY)
+        // ============================================
+
+        function actualizarNavBar() {
+            const nav = document.getElementById('nav-actividades');
+            if (actividadesOrdenadas.length === 0 || indiceActividadActual < 0) {
+                nav.style.display = 'none';
+                return;
+            }
+
+            nav.style.display = 'block';
+            const act = actividadesOrdenadas[indiceActividadActual];
+            const fecha = new Date(act.fecha).toLocaleDateString('es-MX', { day: '2-digit', month: 'short' });
+
+            document.getElementById('nav-titulo-text').textContent = act.titulo;
+            document.getElementById('nav-puntos-text').textContent = act.puntosMaximos;
+            document.getElementById('nav-posicion').textContent = indiceActividadActual + 1;
+            document.getElementById('nav-total').textContent = actividadesOrdenadas.length;
+            document.getElementById('nav-fecha').textContent = fecha;
+
+            // Habilitar/deshabilitar botones
+            document.getElementById('btn-anterior').disabled = indiceActividadActual === 0;
+            document.getElementById('btn-siguiente').disabled = indiceActividadActual === actividadesOrdenadas.length - 1;
+        }
+
+        function actividadAnterior() {
+            if (indiceActividadActual <= 0) return;
+            const scrollY = window.scrollY;
+            indiceActividadActual--;
+            seleccionarActividad(actividadesOrdenadas[indiceActividadActual]._id, true);
+            window.scrollTo(0, scrollY);
+        }
+
+        function actividadSiguiente() {
+            if (indiceActividadActual >= actividadesOrdenadas.length - 1) return;
+            const scrollY = window.scrollY;
+            indiceActividadActual++;
+            seleccionarActividad(actividadesOrdenadas[indiceActividadActual]._id, true);
+            window.scrollTo(0, scrollY);
         }
 
         // ============================================
@@ -692,7 +836,7 @@
                 const data = await response.json();
 
                 if (data.success) {
-                    mostrarExito('✅ Actividad creada exitosamente');
+                    mostrarExito('Actividad creada exitosamente');
                     cerrarModalNuevaActividad();
                     await cargarActividades();
                 } else {
