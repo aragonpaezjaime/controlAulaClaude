@@ -224,9 +224,8 @@ const obtenerAlumnosDelGrupo = async (req, res) => {
     // Importar modelo Alumno aquí para evitar dependencias circulares
     const Alumno = require('../models/Alumno');
 
-    // Buscar alumnos del grupo y popular insignias
+    // Buscar alumnos del grupo
     const alumnos = await Alumno.find({ grupo: id, activo: true })
-      .populate('insignias.insigniaId')
       .sort({ apellidos: 1, nombre: 1 });
 
     res.status(200).json({

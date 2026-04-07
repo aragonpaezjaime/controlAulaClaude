@@ -1,6 +1,5 @@
 const Alumno = require('../models/Alumno');
 const Grupo = require('../models/Grupo');
-const Insignia = require('../models/Insignia');
 const Ajuste = require('../models/Ajuste');
 const { EventoSalida } = require('../models/Evento');
 
@@ -30,11 +29,7 @@ exports.login = async (req, res) => {
       claveZipGrade: claveZipGrade.toUpperCase().trim(),
       activo: true
     })
-      .populate('grupo')
-      .populate({
-        path: 'insignias.insigniaId',
-        model: 'Insignia'
-      });
+      .populate('grupo');
 
     // Verificar si existe el alumno
     if (!alumno) {
@@ -50,21 +45,6 @@ exports.login = async (req, res) => {
         success: false,
         mensaje: 'El grupo asociado no está activo'
       });
-    }
-
-    // Obtener la insignia de nivel más reciente (si tiene)
-    let insigniaActual = null;
-    if (alumno.insignias && alumno.insignias.length > 0) {
-      // Filtramos solo las insignias de nivel
-      const insigniasNivel = alumno.insignias.filter(
-        ins => ins.insigniaId && ins.insigniaId.tipo === 'nivel'
-      );
-
-      if (insigniasNivel.length > 0) {
-        // Ordenamos por fecha de obtención descendente y tomamos la primera
-        insigniasNivel.sort((a, b) => b.fechaObtencion - a.fechaObtencion);
-        insigniaActual = insigniasNivel[0].insigniaId;
-      }
     }
 
     // Retornar datos del alumno para la sesión
@@ -90,14 +70,7 @@ exports.login = async (req, res) => {
           nombre: `${alumno.grupo.grado}${alumno.grupo.grupo}`,
           materia: alumno.grupo.materia,
           ciclo: alumno.grupo.ciclo
-        },
-        insigniaActual: insigniaActual ? {
-          id: insigniaActual._id,
-          nombre: insigniaActual.nombre,
-          icono: insigniaActual.icono,
-          color: insigniaActual.color,
-          descripcion: insigniaActual.descripcion
-        } : null
+        }
       }
     });
 
@@ -120,30 +93,13 @@ exports.obtenerPerfil = async (req, res) => {
     const { alumnoId } = req.params;
 
     const alumno = await Alumno.findById(alumnoId)
-      .populate('grupo')
-      .populate({
-        path: 'insignias.insigniaId',
-        model: 'Insignia'
-      });
+      .populate('grupo');
 
     if (!alumno || !alumno.activo) {
       return res.status(404).json({
         success: false,
         mensaje: 'Alumno no encontrado'
       });
-    }
-
-    // Obtener la insignia de nivel actual
-    let insigniaActual = null;
-    if (alumno.insignias && alumno.insignias.length > 0) {
-      const insigniasNivel = alumno.insignias.filter(
-        ins => ins.insigniaId && ins.insigniaId.tipo === 'nivel'
-      );
-
-      if (insigniasNivel.length > 0) {
-        insigniasNivel.sort((a, b) => b.fechaObtencion - a.fechaObtencion);
-        insigniaActual = insigniasNivel[0].insigniaId;
-      }
     }
 
     res.json({
@@ -166,14 +122,7 @@ exports.obtenerPerfil = async (req, res) => {
           nombre: `${alumno.grupo.grado}${alumno.grupo.grupo}`,
           materia: alumno.grupo.materia,
           ciclo: alumno.grupo.ciclo
-        },
-        insigniaActual: insigniaActual ? {
-          id: insigniaActual._id,
-          nombre: insigniaActual.nombre,
-          icono: insigniaActual.icono,
-          color: insigniaActual.color,
-          descripcion: insigniaActual.descripcion
-        } : null
+        }
       }
     });
 
@@ -213,46 +162,20 @@ exports.obtenerRanking = async (req, res) => {
       grupo: grupoId,
       activo: true
     })
-      .populate({
-        path: 'insignias.insigniaId',
-        model: 'Insignia'
-      })
-      .sort({ xp: -1, salud: -1 }) // Ordenar por XP desc, salud desc como desempate
-      .lean(); // Convertir a objeto plano para mejor rendimiento
+      .sort({ xp: -1, salud: -1 })
+      .lean();
 
     // Formatear datos del ranking
-    const ranking = alumnos.map((alumno, index) => {
-      // Obtener la insignia de nivel actual
-      let insigniaActual = null;
-      if (alumno.insignias && alumno.insignias.length > 0) {
-        const insigniasNivel = alumno.insignias.filter(
-          ins => ins.insigniaId && ins.insigniaId.tipo === 'nivel'
-        );
-
-        if (insigniasNivel.length > 0) {
-          insigniasNivel.sort((a, b) =>
-            new Date(b.fechaObtencion) - new Date(a.fechaObtencion)
-          );
-          insigniaActual = insigniasNivel[0].insigniaId;
-        }
-      }
-
-      return {
-        posicion: index + 1,
-        id: alumno._id,
-        nombre: alumno.nombre,
-        apellidos: alumno.apellidos,
-        nombreCompleto: `${alumno.nombre} ${alumno.apellidos}`,
-        avatar: alumno.avatar,
-        xp: alumno.xp,
-        salud: alumno.salud,
-        insignia: insigniaActual ? {
-          nombre: insigniaActual.nombre,
-          icono: insigniaActual.icono,
-          color: insigniaActual.color
-        } : null
-      };
-    });
+    const ranking = alumnos.map((alumno, index) => ({
+      posicion: index + 1,
+      id: alumno._id,
+      nombre: alumno.nombre,
+      apellidos: alumno.apellidos,
+      nombreCompleto: `${alumno.nombre} ${alumno.apellidos}`,
+      avatar: alumno.avatar,
+      xp: alumno.xp,
+      salud: alumno.salud
+    }));
 
     // Calcular estadísticas del grupo
     const estadisticas = {
@@ -634,11 +557,7 @@ exports.actualizarPerfil = async (req, res) => {
       claveZipGrade: claveZipGrade.toUpperCase().trim(),
       activo: true
     })
-      .populate('grupo')
-      .populate({
-        path: 'insignias.insigniaId',
-        model: 'Insignia'
-      });
+      .populate('grupo');
 
     // Verificar si existe el alumno
     if (!alumno) {
@@ -658,19 +577,6 @@ exports.actualizarPerfil = async (req, res) => {
 
     // Guardar cambios
     await alumno.save();
-
-    // Obtener la insignia de nivel actual
-    let insigniaActual = null;
-    if (alumno.insignias && alumno.insignias.length > 0) {
-      const insigniasNivel = alumno.insignias.filter(
-        ins => ins.insigniaId && ins.insigniaId.tipo === 'nivel'
-      );
-
-      if (insigniasNivel.length > 0) {
-        insigniasNivel.sort((a, b) => b.fechaObtencion - a.fechaObtencion);
-        insigniaActual = insigniasNivel[0].insigniaId;
-      }
-    }
 
     // Retornar datos actualizados del alumno
     res.json({
@@ -694,14 +600,7 @@ exports.actualizarPerfil = async (req, res) => {
           nombre: `${alumno.grupo.grado}${alumno.grupo.grupo}`,
           materia: alumno.grupo.materia,
           ciclo: alumno.grupo.ciclo
-        },
-        insigniaActual: insigniaActual ? {
-          id: insigniaActual._id,
-          nombre: insigniaActual.nombre,
-          icono: insigniaActual.icono,
-          color: insigniaActual.color,
-          descripcion: insigniaActual.descripcion
-        } : null
+        }
       }
     });
 

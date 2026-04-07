@@ -17,6 +17,12 @@ const alumnoSchema = new mongoose.Schema({
     trim: true
   },
 
+  // Numero de lista del alumno dentro del grupo
+  numeroLista: {
+    type: Number,
+    min: 1
+  },
+
   // Referencia al grupo al que pertenece el alumno
   grupo: {
     type: mongoose.Schema.Types.ObjectId,
@@ -84,22 +90,6 @@ const alumnoSchema = new mongoose.Schema({
     enum: ['nombre', 'apellido', 'completo'],
     default: 'completo'
   },
-
-  // Array de insignias obtenidas por el alumno
-  insignias: [{
-    insigniaId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: 'Insignia'
-    },
-    fechaObtencion: {
-      type: Date,
-      default: Date.now
-    },
-    otorgadoPor: {
-      type: String,
-      default: 'Profesor'
-    }
-  }],
 
   // Configuración de personalización del alumno
   configuracion: {
@@ -214,7 +204,7 @@ alumnoSchema.methods.obtenerNombreParaMostrar = function() {
 // ============================================
 // MÉTODO DE NIVEL DESACTIVADO
 // ============================================
-// El sistema de niveles fue eliminado en favor de un sistema de insignias
+// El sistema de niveles fue eliminado
 // XP ahora va de 0 a 10000 sin niveles intermedios
 /*
 alumnoSchema.methods.obtenerNivel = function() {
