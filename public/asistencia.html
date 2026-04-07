@@ -10,8 +10,8 @@
         /* Estilos específicos para la toma de lista */
         .asistencia-container {
             display: grid;
-            grid-template-columns: 1fr 300px;
-            gap: 30px;
+            grid-template-columns: 280px 1fr 300px;
+            gap: 20px;
             min-height: 80vh;
             padding: 20px;
             align-items: start;
@@ -67,32 +67,61 @@
             position: relative;
         }
 
-        .alumno-avatar-large {
-            width: 150px;
-            height: 150px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--level-color), var(--secondary-color));
+        /* Número de lista grande - Elemento visual principal */
+        .alumno-numero-grande {
+            width: 120px;
+            height: 120px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-purple-dark));
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 4rem;
-            border: 5px solid var(--accent-gold);
-            box-shadow: var(--glow-gold);
-            margin: 0 auto 30px;
-            position: relative;
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: white;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 30px rgba(139, 92, 246, 0.5);
+            margin: 0 auto 25px;
+            text-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
         }
 
-        .alumno-avatar-large::after {
-            content: '';
-            position: absolute;
-            top: -3px;
-            left: -3px;
-            right: -3px;
-            bottom: -3px;
-            border-radius: 50%;
-            background: linear-gradient(45deg, var(--accent-gold), transparent, var(--accent-gold));
-            z-index: -1;
-            animation: rotate 3s linear infinite;
+        /* Sección de actividades compacta */
+        .actividades-resumen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px 20px;
+            background: rgba(139, 92, 246, 0.1);
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .actividades-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .actividades-iconos {
+            display: flex;
+            gap: 8px;
+        }
+
+        .actividad-item {
+            font-size: 1.2rem;
+            padding: 4px;
+            border-radius: 6px;
+            cursor: default;
+        }
+
+        .actividad-item.entregada {
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        .actividad-item.pendiente {
+            background: rgba(239, 68, 68, 0.2);
         }
 
         .alumno-nombre-large {
@@ -173,6 +202,132 @@
             font-style: italic;
             text-align: center;
             padding: 20px;
+        }
+
+        /* Panel izquierdo - Info del alumno */
+        .panel-info {
+            position: sticky;
+            top: 20px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 20px;
+            border: 2px solid var(--card-border);
+            box-shadow: var(--shadow-elevated);
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+        }
+
+        .panel-info-titulo {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .info-nombre-alumno {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--accent-purple);
+            text-align: center;
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .info-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .info-stat-faltas {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .info-stat-faltas .info-stat-valor {
+            color: #ef4444;
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        .info-stat-retardos {
+            background: rgba(251, 191, 36, 0.1);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .info-stat-retardos .info-stat-valor {
+            color: var(--accent-gold);
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        .info-seccion-titulo {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin: 15px 0 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-actividades-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .info-act-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            color: var(--text-primary);
+        }
+
+        .info-act-item.calificada {
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .info-act-item.pendiente {
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        .info-act-icono {
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .info-act-nombre {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .info-act-cal {
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .info-act-cal.alta { color: #10b981; }
+        .info-act-cal.media { color: var(--accent-gold); }
+        .info-act-cal.baja { color: #ef4444; }
+        .info-act-cal.sin { color: var(--text-muted); }
+
+        .info-cargando {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-align: center;
+            padding: 15px;
         }
 
         @keyframes slideInRight {
@@ -417,6 +572,16 @@
             }
         }
 
+        @media (max-width: 1200px) {
+            .asistencia-container {
+                grid-template-columns: 1fr 280px;
+            }
+
+            .panel-info {
+                display: none;
+            }
+        }
+
         @media (max-width: 1024px) {
             .asistencia-container {
                 grid-template-columns: 1fr;
@@ -456,6 +621,14 @@
 
         <!-- Pantalla de toma de lista -->
         <div id="asistencia-screen" class="asistencia-container">
+            <!-- Panel izquierdo - Info del alumno -->
+            <div id="panel-info" class="panel-info">
+                <div class="panel-info-titulo">Info Alumno</div>
+                <div id="info-contenido" class="info-cargando">
+                    Selecciona un alumno...
+                </div>
+            </div>
+
             <!-- Columna principal -->
             <div class="asistencia-main">
                 <div class="progress-bar-top">
@@ -566,73 +739,154 @@
 
         let alumnos = [];
         let indiceActual = 0;
-        let asistencias = new Map(); // Cambiado a Map para permitir navegación libre
-
-        // ============================================
-        // SISTEMA DE AUDIO GAMING 🎮🔊
-        // ============================================
-        const sonidos = {
-            presente: new Audio('/sounds/check-presente.mp3'),     // ✓ Presente
-            ausente: new Audio('/sounds/alert-ausente.mp3'),       // ✗ Ausente
-            retardo: new Audio('/sounds/warning-retardo.mp3'),     // 🕐 Retardo
-            justificado: new Audio('/sounds/notify-justificado.mp3'), // 📝 Justificado
-            complete: new Audio('/sounds/complete-fanfare.mp3'),   // 🎉 Lista completada
-            click: new Audio('/sounds/click.mp3')                  // Click navegación
-        };
-
-        // Configurar volumen
-        Object.values(sonidos).forEach(audio => {
-            audio.volume = 0.5;
-        });
-
-        // Sistema de desbloqueo de audio
-        let audioDesbloqueado = false;
-
-        function desbloquearAudio() {
-            if (!audioDesbloqueado) {
-                // Intentar reproducir y pausar inmediatamente para desbloquear
-                Object.values(sonidos).forEach(audio => {
-                    audio.play().then(() => {
-                        audio.pause();
-                        audio.currentTime = 0;
-                    }).catch(() => {});
-                });
-                audioDesbloqueado = true;
-                console.log('🔊 Audio desbloqueado');
-            }
-        }
-
-        // Desbloquear audio con el primer click en cualquier parte de la página
-        document.addEventListener('click', desbloquearAudio, { once: true });
-        document.addEventListener('touchstart', desbloquearAudio, { once: true });
-
-        // Función helper para reproducir sonidos
-        function reproducirSonido(nombreSonido) {
-            try {
-                const audio = sonidos[nombreSonido];
-                if (audio) {
-                    audio.currentTime = 0;
-                    const playPromise = audio.play();
-
-                    if (playPromise !== undefined) {
-                        playPromise
-                            .then(() => {
-                                console.log(`🔊 Reproduciendo: ${nombreSonido}`);
-                            })
-                            .catch(err => {
-                                console.log(`⚠️ Audio bloqueado: ${nombreSonido}`, err);
-                                // Intentar desbloquear
-                                desbloquearAudio();
-                            });
-                    }
-                }
-            } catch (error) {
-                console.error('Error al reproducir sonido:', error);
-            }
-        }
+        let asistencias = new Map();
+        let actividadesGrupo = [];      // Cache de actividades del grupo
+        let calificacionesCache = {};   // Cache: alumnoId → calificaciones
+        let asistenciaStatsCache = {};  // Cache: alumnoId → stats faltas
 
         if (!grupoId) {
             window.location.href = '/';
+        }
+
+        // Cargar actividades del grupo (una vez)
+        async function cargarActividadesGrupo() {
+            try {
+                const res = await fetch(`${API_URL}/actividades/grupo/${grupoId}`);
+                const data = await res.json();
+                if (data.success) {
+                    actividadesGrupo = data.data;
+                }
+            } catch (err) {
+                console.error('Error cargando actividades:', err);
+            }
+        }
+
+        // Cargar info del alumno actual para panel izquierdo
+        async function cargarInfoAlumno(alumno) {
+            const contenido = document.getElementById('info-contenido');
+
+            // Nombre del alumno
+            const nombre = obtenerNombreParaMostrar(alumno);
+
+            // Mostrar cargando con nombre
+            contenido.innerHTML = `
+                <div class="info-nombre-alumno">${nombre}</div>
+                <div class="info-cargando">Cargando...</div>
+            `;
+
+            // Cargar calificaciones y asistencia en paralelo
+            let calificaciones = calificacionesCache[alumno._id];
+            let stats = asistenciaStatsCache[alumno._id];
+
+            const promises = [];
+
+            if (!calificaciones) {
+                promises.push(
+                    fetch(`${API_URL}/actividades/alumno/${alumno._id}/calificaciones`)
+                        .then(r => r.json())
+                        .then(data => {
+                            if (data.success) {
+                                calificacionesCache[alumno._id] = data.data;
+                                calificaciones = data.data;
+                            }
+                        })
+                        .catch(() => {})
+                );
+            }
+
+            if (!stats) {
+                // Rango amplio para cubrir todo el trimestre
+                const fechaInicio = '2026-01-01';
+                const fechaFin = new Date().toISOString().split('T')[0];
+                promises.push(
+                    fetch(`${API_URL}/asistencia/alumno/${alumno._id}?fechaInicio=${fechaInicio}&fechaFin=${fechaFin}`)
+                        .then(r => r.json())
+                        .then(data => {
+                            if (data.success) {
+                                asistenciaStatsCache[alumno._id] = data.data;
+                                stats = data.data;
+                            }
+                        })
+                        .catch(() => {})
+                );
+            }
+
+            if (promises.length > 0) {
+                await Promise.all(promises);
+            }
+
+            renderizarPanelInfo(nombre, calificaciones, stats);
+        }
+
+        // Renderizar el panel de info
+        function renderizarPanelInfo(nombre, calificaciones, stats) {
+            const contenido = document.getElementById('info-contenido');
+
+            // Estadisticas de faltas
+            const faltas = stats ? (stats.ausente || 0) : 0;
+            const retardos = stats ? (stats.retardo || 0) : 0;
+
+            // Actividades
+            let actividadesHTML = '';
+            if (actividadesGrupo.length > 0) {
+                const calMap = {};
+                if (calificaciones && Array.isArray(calificaciones)) {
+                    calificaciones.forEach(c => {
+                        const actId = c.actividad?._id || c.actividad;
+                        calMap[actId] = c.calificacion;
+                    });
+                }
+
+                const items = actividadesGrupo.map(act => {
+                    const cal = calMap[act._id];
+                    const tieneNota = cal !== undefined && cal !== null;
+                    const clase = tieneNota ? 'calificada' : 'pendiente';
+                    let iconoClase = 'sin';
+                    let icono = '—';
+                    let calTexto = '—';
+
+                    if (tieneNota) {
+                        calTexto = cal;
+                        if (cal >= 9) { iconoClase = 'alta'; icono = '✓'; }
+                        else if (cal >= 6) { iconoClase = 'media'; icono = '◐'; }
+                        else { iconoClase = 'baja'; icono = '✗'; }
+                    }
+
+                    const nombreAct = act.titulo.length > 20 ? act.titulo.substring(0, 18) + '...' : act.titulo;
+
+                    return `<div class="info-act-item ${clase}">
+                        <span class="info-act-icono info-act-cal ${iconoClase}">${icono}</span>
+                        <span class="info-act-nombre" title="${act.titulo}">${nombreAct}</span>
+                        <span class="info-act-cal ${iconoClase}">${calTexto}</span>
+                    </div>`;
+                }).join('');
+
+                const entregadas = Object.keys(calMap).length;
+                actividadesHTML = `
+                    <div class="info-seccion-titulo">Actividades (${entregadas}/${actividadesGrupo.length})</div>
+                    <div class="info-actividades-lista">${items}</div>
+                `;
+            } else {
+                actividadesHTML = `
+                    <div class="info-seccion-titulo">Actividades</div>
+                    <div class="info-cargando">Sin actividades</div>
+                `;
+            }
+
+            contenido.innerHTML = `
+                <div class="info-nombre-alumno">${nombre}</div>
+
+                <div class="info-stat info-stat-faltas">
+                    <span>Faltas</span>
+                    <span class="info-stat-valor">${faltas}</span>
+                </div>
+                <div class="info-stat info-stat-retardos">
+                    <span>Retardos</span>
+                    <span class="info-stat-valor">${retardos}</span>
+                </div>
+
+                ${actividadesHTML}
+            `;
         }
 
         // Cargar datos del grupo y alumnos
@@ -654,6 +908,7 @@
 
                 if (alumnosData.success) {
                     alumnos = alumnosData.data.sort((a, b) => a.apellidos.localeCompare(b.apellidos));
+                    await cargarActividadesGrupo();
                     mostrarAlumnoActual();
                 } else {
                     mostrarError('Error al cargar los alumnos');
@@ -664,17 +919,14 @@
             }
         }
 
-        // Función auxiliar: Obtener nombre del alumno según su preferencia
-        function obtenerNombrePreferido(alumno) {
-            switch (alumno.preferenciaNombre) {
-                case 'nombre':
-                    return alumno.nombre;
-                case 'apellido':
-                    return alumno.apellidos;
-                case 'completo':
-                default:
-                    return alumno.nombreCompleto;
+        // Función auxiliar: Obtener nombre del alumno
+        // Si tiene nombrePreferido (apodo asignado por el profesor), usarlo
+        // Si no, usar el nombre completo
+        function obtenerNombreParaMostrar(alumno) {
+            if (alumno.nombrePreferido && alumno.nombrePreferido.trim() !== '') {
+                return alumno.nombrePreferido;
             }
+            return alumno.nombreCompleto;
         }
 
         // Mostrar alumno actual
@@ -682,13 +934,10 @@
             if (alumnos.length === 0) return;
 
             const alumno = alumnos[indiceActual];
+            const numeroLista = alumno.numeroLista || (indiceActual + 1);
 
-            // Obtener nombre según preferencia del alumno
-            const nombreParaMostrar = obtenerNombrePreferido(alumno);
-
-            // Avatar de robot único basado en el nombre del alumno - usar avatarConfig si está disponible
-            const avatarConfig = alumno.avatarConfig || 'set1';
-            const avatarUrl = `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(alumno.nombreCompleto)}&set=${avatarConfig}`;
+            // Obtener nombre: usar apodo (nombrePreferido) si existe, si no nombre completo
+            const nombreParaMostrar = obtenerNombreParaMostrar(alumno);
 
             // Actualizar progreso
             const porcentaje = ((indiceActual + 1) / alumnos.length) * 100;
@@ -699,12 +948,15 @@
             const estadoActual = asistencias.get(alumno._id);
             const estadoMarcado = estadoActual ? ` - ${estadoActual.estado.toUpperCase()}` : '';
 
+            // Generar HTML de actividades (si hay)
+            const actividadesHTML = generarHTMLActividades(alumno);
+
             document.getElementById('alumno-actual').innerHTML = `
-                <div class="alumno-avatar-large">
-                    <img src="${avatarUrl}" alt="${nombreParaMostrar}" style="width: 100%; height: 100%; border-radius: 50%;">
-                </div>
+                <div class="alumno-numero-grande">${numeroLista}</div>
                 <div class="alumno-nombre-large">${nombreParaMostrar}${estadoMarcado}</div>
                 <div class="alumno-nivel-large">⚡ ${alumno.xp} XP | ❤️ ${alumno.salud} HP</div>
+
+                ${actividadesHTML}
 
                 <div class="asistencia-buttons">
                     <button class="btn-asistencia btn-presente" onclick="marcarAsistencia('presente')">
@@ -726,6 +978,35 @@
             document.getElementById('btn-anterior').disabled = indiceActual === 0;
             document.getElementById('btn-siguiente').style.display = indiceActual < alumnos.length - 1 ? 'block' : 'none';
             document.getElementById('btn-finalizar').style.display = indiceActual === alumnos.length - 1 ? 'block' : 'none';
+
+            // Actualizar panel info izquierdo
+            cargarInfoAlumno(alumno);
+        }
+
+        // Generar HTML de actividades del alumno
+        function generarHTMLActividades(alumno) {
+            // Verificar si el alumno tiene actividades registradas
+            if (!alumno.actividades || alumno.actividades.length === 0) {
+                return '';
+            }
+
+            // Solo mostrar las últimas 5 actividades
+            const ultimasActividades = alumno.actividades.slice(-5);
+
+            const actividadesItems = ultimasActividades.map(act => {
+                const entregada = act.entregada || act.completada;
+                const icono = entregada ? '✅' : '❌';
+                const clase = entregada ? 'entregada' : 'pendiente';
+                const nombre = act.nombre || act.titulo || 'Actividad';
+                return `<span class="actividad-item ${clase}" title="${nombre}">${icono}</span>`;
+            }).join('');
+
+            return `
+                <div class="actividades-resumen">
+                    <span class="actividades-label">📝 Actividades:</span>
+                    <div class="actividades-iconos">${actividadesItems}</div>
+                </div>
+            `;
         }
 
         // Marcar asistencia
@@ -739,9 +1020,6 @@
                 estado: estado
             });
 
-            // 🎮 REPRODUCIR SONIDO según el estado
-            reproducirSonido(estado);
-
             // Actualizar panel lateral
             actualizarPanelLateral();
 
@@ -753,7 +1031,7 @@
                 'justificado': '📝'
             };
             const emoji = emojis[estado] || '?';
-            const nombreParaMostrar = obtenerNombrePreferido(alumno);
+            const nombreParaMostrar = obtenerNombreParaMostrar(alumno);
             mostrarExito(`${emoji} ${nombreParaMostrar}: ${estado.toUpperCase()}`);
 
             // Auto-avanzar solo si no estamos en el último alumno
@@ -783,7 +1061,7 @@
             } else {
                 listaAusentes.innerHTML = ausentes.map(a => {
                     const alumno = alumnos.find(al => al._id === a.alumnoId);
-                    return `<li class="panel-item">${obtenerNombrePreferido(alumno)}</li>`;
+                    return `<li class="panel-item">${obtenerNombreParaMostrar(alumno)}</li>`;
                 }).join('');
             }
 
@@ -796,7 +1074,7 @@
             } else {
                 listaRetardos.innerHTML = retardos.map(a => {
                     const alumno = alumnos.find(al => al._id === a.alumnoId);
-                    return `<li class="panel-item retardo">${obtenerNombrePreferido(alumno)}</li>`;
+                    return `<li class="panel-item retardo">${obtenerNombreParaMostrar(alumno)}</li>`;
                 }).join('');
             }
 
@@ -809,7 +1087,7 @@
             } else {
                 listaJustificados.innerHTML = justificados.map(a => {
                     const alumno = alumnos.find(al => al._id === a.alumnoId);
-                    return `<li class="panel-item" style="background: rgba(59, 130, 246, 0.1); border-left-color: #3b82f6;">${obtenerNombrePreferido(alumno)}</li>`;
+                    return `<li class="panel-item" style="background: rgba(59, 130, 246, 0.1); border-left-color: #3b82f6;">${obtenerNombreParaMostrar(alumno)}</li>`;
                 }).join('');
             }
         }
@@ -855,9 +1133,6 @@
                 const data = await response.json();
 
                 if (data.success) {
-                    // 🎮 SONIDO DE VICTORIA - Lista completada
-                    reproducirSonido('complete');
-
                     // 💾 GUARDAR ESTADO DE CLASE ACTIVA EN SESSIONSTORAGE
                     guardarClaseActiva(asistenciasArray);
 
@@ -890,7 +1165,7 @@
             } else {
                 listaAusentesResumen.innerHTML = ausentes.map((a, index) => {
                     const alumno = alumnos.find(al => al._id === a.alumnoId);
-                    return `<div class="resumen-lista-item">${index + 1}. ${obtenerNombrePreferido(alumno)}</div>`;
+                    return `<div class="resumen-lista-item">${index + 1}. ${obtenerNombreParaMostrar(alumno)}</div>`;
                 }).join('');
             }
 
@@ -901,7 +1176,7 @@
             } else {
                 listaRetardosResumen.innerHTML = retardos.map((a, index) => {
                     const alumno = alumnos.find(al => al._id === a.alumnoId);
-                    return `<div class="resumen-lista-item">${index + 1}. ${obtenerNombrePreferido(alumno)}</div>`;
+                    return `<div class="resumen-lista-item">${index + 1}. ${obtenerNombreParaMostrar(alumno)}</div>`;
                 }).join('');
             }
 
@@ -912,7 +1187,7 @@
             } else {
                 listaJustificadosResumen.innerHTML = justificados.map((a, index) => {
                     const alumno = alumnos.find(al => al._id === a.alumnoId);
-                    return `<div class="resumen-lista-item">${index + 1}. ${obtenerNombrePreferido(alumno)}</div>`;
+                    return `<div class="resumen-lista-item">${index + 1}. ${obtenerNombreParaMostrar(alumno)}</div>`;
                 }).join('');
             }
 
