@@ -132,11 +132,18 @@
             animation: pulseGlow 2s ease-in-out 3;
         }
 
-        .alumno-avatar img {
+        .alumno-numero-lista {
             width: 80px;
             height: 80px;
             border-radius: 12px;
-            border: 3px solid rgba(139, 92, 246, 0.5);
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-purple-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 900;
+            font-size: 2rem;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5);
         }
 
         .alumno-info h3 {
@@ -167,7 +174,9 @@
 
         .alumno-actions {
             display: flex;
-            gap: 10px;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 120px;
         }
 
         .action-btn {
@@ -563,6 +572,12 @@
                 </div>
 
                 <div class="form-group">
+                    <label for="editar-nombrePreferido">👤 Nombre Preferido (opcional)</label>
+                    <input type="text" id="editar-nombrePreferido" maxlength="30" placeholder="Cómo quiere que lo llames">
+                    <small style="color: var(--text-secondary); font-size: 0.85rem;">Nombre corto o apodo para pasar lista</small>
+                </div>
+
+                <div class="form-group">
                     <label for="editar-grupo">Grupo *</label>
                     <select id="editar-grupo" required onchange="verificarCambioGrupo()">
                         <option value="">Seleccionar...</option>
@@ -634,20 +649,6 @@
         // Obtener grupoId de la URL si viene del dashboard
         const urlParams = new URLSearchParams(window.location.search);
         const grupoFromUrl = urlParams.get('grupo');
-
-        // SONIDOS GAMING
-        const sonidos = {
-            success: new Audio('/sounds/success.mp3'),
-            error: new Audio('/sounds/error.mp3'),
-            click: new Audio('/sounds/click.mp3')
-        };
-
-        function reproducirSonido(tipo) {
-            if (sonidos[tipo]) {
-                sonidos[tipo].currentTime = 0;
-                sonidos[tipo].play().catch(e => console.log('No se pudo reproducir sonido'));
-            }
-        }
 
         // CARGAR GRUPOS
         async function cargarGrupos() {
@@ -737,15 +738,12 @@
             const html = `
                 <div class="alumnos-grid">
                     ${alumnosFiltrados.map(alumno => {
-                        const avatarUrl = `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(alumno.nombre + ' ' + alumno.apellidos)}`;
-
                         return `
                             <div class="alumno-card" id="alumno-${alumno._id}">
-                                <div class="alumno-avatar">
-                                    <img src="${avatarUrl}" alt="${alumno.nombre}">
-                                </div>
+                                <div class="alumno-numero-lista">${alumno.numeroLista || '-'}</div>
                                 <div class="alumno-info">
                                     <h3>${alumno.nombre} ${alumno.apellidos}</h3>
+                                    ${alumno.nombrePreferido ? `<small style="color: var(--accent-gold);">👤 "${alumno.nombrePreferido}"</small>` : ''}
                                     <div class="alumno-stats">
                                         <div class="stat-mini">
                                             <span>⚡ XP:</span>
@@ -814,8 +812,6 @@
             document.getElementById('modal-crear').classList.add('active');
             document.getElementById('crear-grupo').value = grupoIdActual;
             document.getElementById('error-crear').classList.remove('visible');
-
-            reproducirSonido('click');
         }
 
         // CREAR ALUMNO
@@ -850,7 +846,6 @@
                 const data = await response.json();
 
                 if (data.success) {
-                    reproducirSonido('success');
                     mostrarNotificacion(`✅ ${nombre} ${apellidos} agregado correctamente`);
                     cerrarModal('crear');
                     await cargarAlumnos();
@@ -866,12 +861,10 @@
                     }, 500);
                 } else {
                     mostrarErrorModal('crear', data.mensaje || 'Error al crear el alumno');
-                    reproducirSonido('error');
                 }
             } catch (error) {
                 console.error('Error:', error);
                 mostrarErrorModal('crear', 'Error de conexión al servidor');
-                reproducirSonido('error');
             } finally {
                 btnCrear.disabled = false;
                 btnCrear.textContent = '✓ Registrar Alumno';
@@ -880,8 +873,6 @@
 
         // ABRIR MODAL EDITAR
         async function abrirModalEditar(alumnoId) {
-            reproducirSonido('click');
-
             try {
                 const response = await fetch(`${API_URL}/alumnos/${alumnoId}`);
                 const data = await response.json();
@@ -892,6 +883,7 @@
                     document.getElementById('editar-id').value = alumno._id;
                     document.getElementById('editar-nombre').value = alumno.nombre;
                     document.getElementById('editar-apellidos').value = alumno.apellidos;
+                    document.getElementById('editar-nombrePreferido').value = alumno.nombrePreferido || '';
                     document.getElementById('editar-grupo').value = alumno.grupo._id || alumno.grupo;
                     document.getElementById('editar-xp').value = alumno.xp || 0;
                     document.getElementById('editar-hp').value = alumno.salud || 100;
@@ -929,6 +921,7 @@
             const id = document.getElementById('editar-id').value;
             const nombre = document.getElementById('editar-nombre').value.trim();
             const apellidos = document.getElementById('editar-apellidos').value.trim();
+            const nombrePreferido = document.getElementById('editar-nombrePreferido').value.trim();
             const grupo = document.getElementById('editar-grupo').value;
             const xp = parseInt(document.getElementById('editar-xp').value) || 0;
             const salud = parseInt(document.getElementById('editar-hp').value) || 100;
@@ -946,6 +939,7 @@
                     body: JSON.stringify({
                         nombre,
                         apellidos,
+                        nombrePreferido,
                         grupo,
                         xp,
                         salud
@@ -955,18 +949,15 @@
                 const data = await response.json();
 
                 if (data.success) {
-                    reproducirSonido('success');
                     mostrarNotificacion('✅ Cambios guardados correctamente');
                     cerrarModal('editar');
                     cargarAlumnos();
                 } else {
                     mostrarErrorModal('editar', data.mensaje || 'Error al actualizar el alumno');
-                    reproducirSonido('error');
                 }
             } catch (error) {
                 console.error('Error:', error);
                 mostrarErrorModal('editar', 'Error de conexión al servidor');
-                reproducirSonido('error');
             } finally {
                 btnEditar.disabled = false;
                 btnEditar.textContent = '💾 Guardar Cambios';
@@ -980,7 +971,6 @@
             document.getElementById('confirmar-eliminar').checked = false;
             document.getElementById('btn-eliminar').disabled = true;
             document.getElementById('modal-eliminar').classList.add('active');
-            reproducirSonido('click');
         }
 
         // TOGGLE BOTON ELIMINAR
@@ -1003,18 +993,15 @@
                 const data = await response.json();
 
                 if (data.success) {
-                    reproducirSonido('click');
                     mostrarNotificacion('✅ Alumno desactivado correctamente');
                     cerrarModal('eliminar');
                     cargarAlumnos();
                 } else {
                     mostrarError(data.mensaje || 'Error al desactivar el alumno');
-                    reproducirSonido('error');
                 }
             } catch (error) {
                 console.error('Error:', error);
                 mostrarError('Error de conexión al servidor');
-                reproducirSonido('error');
             } finally {
                 btnEliminar.disabled = false;
                 btnEliminar.textContent = '🗑️ Desactivar';
@@ -1031,8 +1018,6 @@
                 document.getElementById('crear-xp').value = 0;
                 document.getElementById('crear-hp').value = 100;
             }
-
-            reproducirSonido('click');
         }
 
         // MOSTRAR ERROR EN MODAL
