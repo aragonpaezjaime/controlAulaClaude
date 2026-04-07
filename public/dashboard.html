@@ -76,32 +76,106 @@
             box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
         }
 
-        /* Número de lista */
+        /* Número de lista - CONTENEDOR PRINCIPAL */
         .alumno-numero-lista {
-            display: none; /* Oculto en vista grid */
-        }
-
-        .alumnos-grid.view-list .alumno-numero-lista {
             display: flex;
             align-items: center;
             justify-content: center;
-            min-width: 40px;
-            height: 40px;
+            width: 80px;
+            height: 80px;
             background: linear-gradient(135deg, var(--accent-purple), var(--accent-purple-dark));
             color: white;
-            font-weight: 800;
-            font-size: 1.1rem;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(139, 92, 246, 0.4);
+            font-weight: 900;
+            font-size: 2.2rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.5);
             flex-shrink: 0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            border: 3px solid rgba(255, 255, 255, 0.2);
         }
 
-        /* Avatar pequeño en vista lista */
-        .alumnos-grid.view-list .alumno-avatar {
-            width: 40px;
-            height: 40px;
-            min-width: 40px;
-            border: 2px solid var(--accent-purple);
+        .alumnos-grid.view-list .alumno-numero-lista {
+            width: 45px;
+            height: 45px;
+            min-width: 45px;
+            font-size: 1.3rem;
+            border-radius: 10px;
+            border-width: 2px;
+        }
+
+        /* Ocultar contenedor de avatar (legacy) */
+        .alumno-avatar {
+            display: none;
+        }
+
+        /* Header del alumno en vista grid - COMPACTO */
+        .alumno-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .alumno-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .alumno-nombre {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Nombre en dos lineas para vista grid */
+        .alumno-nombre-grid {
+            display: block;
+        }
+
+        .alumno-nombre-linea1 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+
+        .alumno-nombre-linea2 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            line-height: 1.3;
+        }
+
+        /* Nombre compacto para vista lista (oculto en grid) */
+        .alumno-nombre-lista {
+            display: none;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* En vista lista: mostrar nombre compacto, ocultar nombre en dos lineas */
+        .alumnos-grid.view-list .alumno-nombre-grid {
+            display: none;
+        }
+
+        .alumnos-grid.view-list .alumno-nombre-lista {
+            display: block;
+        }
+
+        /* Numero de lista dentro del header - tamaño reducido para vista compacta */
+        .alumno-header .alumno-numero-lista {
+            width: 55px;
+            height: 55px;
+            font-size: 1.6rem;
+            border-radius: 12px;
+            flex-shrink: 0;
         }
 
         .alumnos-grid.view-list .alumno-header {
@@ -265,9 +339,180 @@
                 padding: 3px 6px;
             }
         }
+
+        /* ============================================
+           WIDGET DE SALIDAS DEL AULA
+           ============================================ */
+        #widget-salidas {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 300px;
+            background: linear-gradient(135deg, rgba(31,41,55,0.97), rgba(17,24,39,0.97));
+            border: 2px solid var(--accent-purple);
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+            z-index: 1000;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        #widget-salidas.tiene-alertas {
+            border-color: #ef4444;
+            box-shadow: 0 8px 30px rgba(239, 68, 68, 0.4);
+            animation: pulseAlerta 2s ease-in-out infinite;
+        }
+
+        @keyframes pulseAlerta {
+            0%, 100% { box-shadow: 0 8px 30px rgba(239, 68, 68, 0.4); }
+            50% { box-shadow: 0 12px 40px rgba(239, 68, 68, 0.7); }
+        }
+
+        .widget-salidas-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-purple-dark));
+            color: white;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .widget-salidas-body {
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 8px;
+        }
+
+        .salida-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: rgba(139, 92, 246, 0.1);
+            margin-bottom: 4px;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+        }
+
+        .salida-item.salida-alerta {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.5);
+        }
+
+        .salida-nombre {
+            flex: 1;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .salida-timer {
+            font-family: monospace;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--accent-gold);
+        }
+
+        .salida-item.salida-alerta .salida-timer {
+            color: #ef4444;
+        }
+
+        .btn-regreso {
+            background: #10b981;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            width: 28px;
+            height: 28px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-regreso:hover {
+            background: #059669;
+        }
+
+        .widget-salidas-footer {
+            padding: 8px;
+            border-top: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .btn-nueva-salida {
+            width: 100%;
+            padding: 8px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-purple-dark));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .btn-nueva-salida:hover {
+            opacity: 0.9;
+        }
+
+        /* Estilos para mini-actividades compactas */
+        .mini-actividades {
+            display: flex;
+            gap: 3px;
+            justify-content: center;
+            flex-wrap: wrap;
+            max-width: calc(6 * (18px + 3px));
+            margin: 0 auto;
+        }
+        .mini-act {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: default;
+        }
+        .mini-act.act-ok {
+            background: rgba(16, 185, 129, 0.25);
+            color: #10b981;
+        }
+        .mini-act.act-mid {
+            background: rgba(245, 158, 11, 0.25);
+            color: #f59e0b;
+        }
+        .mini-act.act-miss {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
     </style>
 </head>
 <body>
+    <!-- Widget de Salidas del Aula -->
+    <div id="widget-salidas">
+        <div class="widget-salidas-header" onclick="document.getElementById('widget-salidas-body').style.display = document.getElementById('widget-salidas-body').style.display === 'none' ? 'block' : 'none'">
+            <span>🚶 FUERA DEL AULA</span>
+            <span id="salidas-contador">0</span>
+        </div>
+        <div class="widget-salidas-body" id="widget-salidas-body">
+            <div id="salidas-lista">
+                <div style="text-align: center; color: var(--text-secondary); padding: 10px; font-size: 0.85rem;">Cargando...</div>
+            </div>
+        </div>
+        <div class="widget-salidas-footer">
+            <button class="btn-nueva-salida" onclick="abrirModalSalida()">+ Registrar salida</button>
+        </div>
+    </div>
+
+
     <div class="container">
         <div class="header">
             <h1 id="grupo-nombre">
@@ -302,10 +547,6 @@
                 <button class="back-button" onclick="gestionarAlumnos()" style="background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; border-color: #3b82f6;">
                     👥 Gestionar Alumnos
                 </button>
-                <button class="back-button" onclick="window.location.href='/gestion-insignias.html' + window.location.search" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border-color: #f59e0b;">
-                    🏆 Gestionar Insignias
-                </button>
-
                 <!-- Botón de cambio de vista -->
                 <div style="margin-left: auto; display: flex; gap: 5px; background: var(--card-bg); padding: 5px; border-radius: 12px; border: 2px solid var(--card-border);">
                     <button id="btn-view-grid" class="view-toggle-btn active" onclick="cambiarVista('grid')" title="Vista de Cuadrícula">
@@ -401,6 +642,13 @@
         <div class="modal">
             <h3>Registrar Salida</h3>
             <p id="modal-alumno-nombre" style="margin-bottom: 20px; color: #6b7280; font-weight: 600;"></p>
+            <!-- Select de alumno, solo visible cuando se abre desde el widget -->
+            <div id="salida-select-container" style="display: none; margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px; font-weight: 600;">Alumno:</label>
+                <select id="salida-alumno-select" class="modal-input" style="width: 100%; padding: 10px; background: var(--input-bg); border: 2px solid var(--border-color); border-radius: 8px; color: var(--text-primary); font-size: 1rem;">
+                    <option value="">-- Seleccionar alumno --</option>
+                </select>
+            </div>
 
             <div class="modal-buttons">
                 <button class="modal-btn" data-tipo="baño">🚽 Baño</button>
@@ -545,42 +793,6 @@
         let tipoSeleccionado = null;
         let claseActiva = null; // 🎓 Estado de clase activa del sessionStorage
 
-        // ============================================
-        // SISTEMA DE AUDIO GAMING 🎮🔊
-        // ============================================
-        const sonidos = {
-            xpGain: new Audio('/sounds/xp-gain.mp3'),          // Monedas/Power-up
-            xpBigGain: new Audio('/sounds/xp-big-gain.mp3'),   // XP grande (100+)
-            xpLose: new Audio('/sounds/xp-lose.mp3'),          // Perder XP
-            hpGain: new Audio('/sounds/hp-gain.mp3'),          // Recuperar vida
-            hpLose: new Audio('/sounds/hp-lose.mp3'),          // Daño/Perder HP
-            click: new Audio('/sounds/click.mp3'),             // Click general
-            success: new Audio('/sounds/success.mp3'),         // Acción exitosa
-            error: new Audio('/sounds/error.mp3'),             // Error/Cancelar
-            complete: new Audio('/sounds/complete.mp3')        // Tarea completada
-        };
-
-        // Configurar volumen de todos los sonidos (0.0 a 1.0)
-        Object.values(sonidos).forEach(audio => {
-            audio.volume = 0.4; // 40% de volumen (ajustable)
-        });
-
-        // Función helper para reproducir sonidos
-        function reproducirSonido(nombreSonido) {
-            try {
-                const audio = sonidos[nombreSonido];
-                if (audio) {
-                    audio.currentTime = 0; // Reiniciar si ya está sonando
-                    audio.play().catch(err => {
-                        // Ignorar errores de autoplay (navegador bloqueado)
-                        console.log('Audio bloqueado por el navegador:', err);
-                    });
-                }
-            } catch (error) {
-                console.error('Error al reproducir sonido:', error);
-            }
-        }
-
         // Obtener ID del grupo desde la URL
         const urlParams = new URLSearchParams(window.location.search);
         const grupoId = urlParams.get('grupo');
@@ -659,6 +871,7 @@
                 const alumnosData = await alumnosResponse.json();
 
                 if (alumnosData.success) {
+                    window.alumnosData = alumnosData.data;
                     mostrarAlumnos(alumnosData.data);
                 } else {
                     mostrarError('Error al cargar los alumnos');
@@ -702,14 +915,11 @@
 
             container.innerHTML = alumnos.map((alumno, index) => {
                 const saludClase = alumno.salud <= 30 ? 'low' : alumno.salud <= 60 ? 'medium' : '';
-                const numeroLista = index + 1; // Número de lista basado en orden alfabético
+                const numeroLista = alumno.numeroLista || (index + 1);
 
                 // Sistema de XP: 0 a 10000 puntos totales
                 const xpMaximo = 10000;
                 const porcentajeXP = (alumno.xp / xpMaximo) * 100;
-
-                // Avatar de robot único basado en el nombre del alumno
-                const avatarUrl = `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(alumno.nombreCompleto)}`;
 
                 // 🎓 MODO CLASE ACTIVA: Detectar estado de asistencia
                 let estadoClase = '';
@@ -739,35 +949,30 @@
                     `;
                 }
 
+                // Nombre para vista compacta: apodo si existe, sino nombre completo
+                const nombreCompacto = alumno.nombrePreferido || alumno.nombreCompleto;
+
                 return `
                     <div class="alumno-card ${estadoClase}">
                         ${badgeHTML}
-                        <!-- Número de lista (solo visible en vista lista) -->
-                        <div class="alumno-numero-lista">${numeroLista}</div>
+                        <!-- Header con numero y nombre en linea -->
                         <div class="alumno-header">
-                            <div class="alumno-avatar">
-                                <img src="${avatarUrl}" alt="${alumno.nombreCompleto}" style="width: 100%; height: 100%; border-radius: 50%;">
-                            </div>
+                            <div class="alumno-numero-lista">${numeroLista}</div>
                             <div class="alumno-info">
-                                <div class="alumno-nombre">${alumno.nombreCompleto}</div>
+                                <!-- Vista grid: nombre en dos lineas -->
+                                <div class="alumno-nombre-grid">
+                                    <div class="alumno-nombre-linea1">${alumno.nombre}</div>
+                                    <div class="alumno-nombre-linea2">${alumno.apellidos}</div>
+                                </div>
+                                <!-- Vista lista: apodo o nombre completo -->
+                                <div class="alumno-nombre-lista">${nombreCompacto}</div>
                             </div>
                         </div>
 
                         <div class="alumno-stats">
-                            <div class="stat-box" onclick="verInsignias()" title="Ver sistema de insignias y privilegios" style="cursor: pointer; background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(245, 158, 11, 0.15)); border-color: rgba(251, 191, 36, 0.4);">
-                                <div class="stat-label">🏅 Insignia</div>
-                                <div class="stat-value level-value">
-                                    ${(() => {
-                                        // Filtrar por insignia de nivel (nivel !== null)
-                                        const insigniaNivel = alumno.insignias && alumno.insignias.length > 0
-                                            ? alumno.insignias.find(i => i.insigniaId && i.insigniaId.nivel !== null)
-                                            : null;
-
-                                        return insigniaNivel && insigniaNivel.insigniaId
-                                            ? `<img src="${insigniaNivel.insigniaId.imagen}" alt="${insigniaNivel.insigniaId.nombre}" class="insignia-image" style="width: 60px; height: 60px; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(251, 191, 36, 0.5));" title="${insigniaNivel.insigniaId.nombre}">`
-                                            : '-';
-                                    })()}
-                                </div>
+                            <div class="stat-box" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(79, 70, 229, 0.15)); border-color: rgba(99, 102, 241, 0.4); padding: 8px;">
+                                <div class="stat-label" style="font-size: 0.7rem;">📋 Actividades</div>
+                                <div class="stat-value" style="font-size: 0.75rem; line-height: 1.4;" id="mini-act-${alumno._id}">-</div>
                             </div>
                             <div class="stat-box xp-box" onclick="abrirModalAjusteXP('${alumno._id}', '${alumno.nombreCompleto.replace(/'/g, "\\'")}', ${alumno.xp}, ${alumno.salud})" title="Click para ajustar XP/HP">
                                 <div class="stat-label">⚡ XP Total</div>
@@ -821,17 +1026,36 @@
             }).join('');
         }
 
-        // Abrir modal para registrar salida
+        // Abrir modal para registrar salida (desde tarjeta o widget)
         function abrirModalSalida(alumnoId, nombreCompleto) {
-            alumnoSeleccionado = alumnoId;
             tipoSeleccionado = null;
-            document.getElementById('modal-alumno-nombre').textContent = `Alumno: ${nombreCompleto}`;
             document.getElementById('salida-observaciones').value = '';
 
             // Limpiar selección previa
             document.querySelectorAll('#modal-salida .modal-btn').forEach(btn => {
                 btn.classList.remove('selected');
             });
+
+            const selectContainer = document.getElementById('salida-select-container');
+            const nombreEl = document.getElementById('modal-alumno-nombre');
+
+            if (alumnoId) {
+                // Desde tarjeta: alumno ya seleccionado
+                alumnoSeleccionado = alumnoId;
+                nombreEl.textContent = `Alumno: ${nombreCompleto}`;
+                nombreEl.style.display = 'block';
+                selectContainer.style.display = 'none';
+            } else {
+                // Desde widget: mostrar select de alumnos
+                alumnoSeleccionado = null;
+                nombreEl.style.display = 'none';
+                selectContainer.style.display = 'block';
+                const select = document.getElementById('salida-alumno-select');
+                select.innerHTML = '<option value="">-- Seleccionar alumno --</option>' +
+                    (window.alumnosData || []).map(a =>
+                        `<option value="${a._id}">${a.apellidos}, ${a.nombre}</option>`
+                    ).join('');
+            }
 
             document.getElementById('modal-salida').classList.add('active');
         }
@@ -913,15 +1137,6 @@
                 // Guardar en sessionStorage
                 sessionStorage.setItem('claseActiva', JSON.stringify(claseActiva));
 
-                // Sonidos según el nuevo estado
-                if (nuevoEstado === 'presente') {
-                    reproducirSonido('success');
-                } else if (nuevoEstado === 'ausente') {
-                    reproducirSonido('error');
-                } else {
-                    reproducirSonido('click');
-                }
-
                 // Cerrar modal
                 cerrarModal('cambiar-estado');
 
@@ -970,9 +1185,6 @@
                 // Limpiar sessionStorage
                 sessionStorage.removeItem('claseActiva');
                 claseActiva = null;
-
-                // Sonido de éxito
-                reproducirSonido('complete');
 
                 // Recargar datos para actualizar visualización
                 await cargarDatos();
@@ -1114,8 +1326,8 @@
             }
         });
 
-        // Manejar selección de tipo en modales
-        document.querySelectorAll('.modal-btn').forEach(btn => {
+        // Manejar selección de tipo en modales (solo para salida y disciplina, NO ajuste)
+        document.querySelectorAll('.modal-btn[data-tipo]').forEach(btn => {
             btn.addEventListener('click', function() {
                 const modal = this.closest('.modal');
                 modal.querySelectorAll('.modal-btn').forEach(b => b.classList.remove('selected'));
@@ -1126,6 +1338,13 @@
 
         // Confirmar registro de salida
         async function confirmarSalida() {
+            // Si se abrió desde widget, tomar alumno del select
+            const alumnoId = alumnoSeleccionado || document.getElementById('salida-alumno-select').value;
+
+            if (!alumnoId) {
+                mostrarError('Selecciona un alumno');
+                return;
+            }
             if (!tipoSeleccionado) {
                 mostrarError('Selecciona un tipo de salida');
                 return;
@@ -1134,16 +1353,13 @@
             try {
                 const observaciones = document.getElementById('salida-observaciones').value;
 
-                const response = await fetch(`${API_URL}/eventos/salida`, {
+                const response = await fetch(`${API_URL}/salidas/iniciar`, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        alumno: alumnoSeleccionado,
+                        alumnoId: alumnoId,
                         tipoSalida: tipoSeleccionado,
-                        horaSalida: new Date().toISOString(),
-                        observaciones: observaciones || undefined
+                        descripcion: observaciones || undefined
                     })
                 });
 
@@ -1152,7 +1368,7 @@
                 if (data.success) {
                     mostrarExito('Salida registrada correctamente');
                     cerrarModal('salida');
-                    // Recargar alumnos
+                    await cargarSalidasActivas();
                     await cargarDatos();
                 } else {
                     mostrarError(data.mensaje || 'Error al registrar la salida');
@@ -1261,11 +1477,6 @@
             window.location.href = `/actividades.html?grupo=${grupoId}`;
         }
 
-        // Ver insignias (sistema próximamente)
-        function verInsignias() {
-            window.location.href = `/insignias.html`;
-        }
-
         // Gestionar alumnos
         function gestionarAlumnos() {
             window.location.href = `/gestion-alumnos.html?grupo=${grupoId}`;
@@ -1351,18 +1562,6 @@
                 const data = await response.json();
 
                 if (data.success) {
-                    // 🎮 SONIDOS GAMING
-                    if (tipo === 'xp') {
-                        if (signo === 'positivo') {
-                            // Sonido diferente según cantidad de XP
-                            reproducirSonido(cantidadFinal >= 100 ? 'xpBigGain' : 'xpGain');
-                        } else {
-                            reproducirSonido('xpLose');
-                        }
-                    } else if (tipo === 'hp') {
-                        reproducirSonido(signo === 'positivo' ? 'hpGain' : 'hpLose');
-                    }
-
                     const tipoTexto = tipo === 'xp' ? 'XP' : 'HP';
                     const accion = signo === 'positivo' ? 'otorgado' : 'descontado';
                     mostrarExito(`${tipoTexto} ${accion} exitosamente a ${data.data.alumno}`);
@@ -1371,7 +1570,6 @@
                     // Recargar datos del dashboard
                     await cargarDatos();
                 } else {
-                    reproducirSonido('error');
                     mostrarError(data.mensaje || 'Error al ajustar');
                 }
             } catch (error) {
@@ -1411,14 +1609,11 @@
             setTimeout(() => {
                 document.getElementById('plickers-puntos').focus();
             }, 100);
-
-            reproducirSonido('click');
         }
 
         // Cerrar modal de Plickers
         function cerrarModalPlickers() {
             document.getElementById('modal-plickers').style.display = 'none';
-            reproducirSonido('click');
         }
 
         // Confirmar y abrir selector de archivo
@@ -1443,8 +1638,6 @@
 
             // Abrir selector de archivo inmediatamente
             document.getElementById('input-csv-plickers').click();
-
-            reproducirSonido('success');
         }
 
         // Procesar archivo CSV seleccionado
@@ -1590,12 +1783,225 @@
             }
         }
 
+        // ============================================
+        // CARGAR MINI-ACTIVIDADES POR ALUMNO
+        // ============================================
+        // Cache de actividades del grupo (se carga una vez)
+        let actividadesGrupoCache = null;
+
+        async function cargarActividadesGrupo() {
+            if (actividadesGrupoCache) return actividadesGrupoCache;
+            try {
+                const res = await fetch(`${API_URL}/actividades/grupo/${grupoId}`);
+                const data = await res.json();
+                if (data.success) {
+                    // Ordenar por fechaCreacion asc (más antigua primero)
+                    actividadesGrupoCache = data.data
+                        .sort((a, b) => new Date(a.fechaCreacion || a.fecha) - new Date(b.fechaCreacion || b.fecha));
+                }
+            } catch (err) {
+                console.error('Error cargando actividades del grupo:', err);
+            }
+            return actividadesGrupoCache || [];
+        }
+
+        async function cargarMiniActividades(alumnoId) {
+            try {
+                const [actividades, calRes] = await Promise.all([
+                    cargarActividadesGrupo(),
+                    fetch(`${API_URL}/actividades/alumno/${alumnoId}/calificaciones`)
+                ]);
+                const calData = await calRes.json();
+                const el = document.getElementById(`mini-act-${alumnoId}`);
+                if (!el) return;
+
+                let html = '';
+
+                if (actividades.length > 0) {
+                    // Crear mapa de calificaciones: actividadId -> calificacion
+                    const calMap = {};
+                    if (calData.success && calData.data) {
+                        calData.data.forEach(c => {
+                            const actId = c.actividad?._id || c.actividad;
+                            calMap[actId] = c.calificacion;
+                        });
+                    }
+
+                    html = '<div class="mini-actividades">' + actividades.map(act => {
+                        const cal = calMap[act._id];
+                        let simbolo, clase, titulo;
+                        if (cal == null) {
+                            simbolo = '✗';
+                            clase = 'act-miss';
+                            titulo = `${act.titulo}: Sin calificar`;
+                        } else if (cal >= 9) {
+                            simbolo = '✓';
+                            clase = 'act-ok';
+                            titulo = `${act.titulo}: ${cal}`;
+                        } else if (cal >= 6) {
+                            simbolo = '◐';
+                            clase = 'act-mid';
+                            titulo = `${act.titulo}: ${cal}`;
+                        } else {
+                            simbolo = '✗';
+                            clase = 'act-miss';
+                            titulo = `${act.titulo}: ${cal}`;
+                        }
+                        return `<span class="mini-act ${clase}" title="${titulo}">${simbolo}</span>`;
+                    }).join('') + '</div>';
+                } else {
+                    html = '<div style="font-size:0.7rem;">Sin actividades</div>';
+                }
+
+                el.innerHTML = html;
+            } catch (err) {
+                // Silenciosamente ignorar errores
+            }
+        }
+
+        // ============================================
+        // WIDGET DE SALIDAS DEL AULA
+        // ============================================
+        let salidasActivas = [];
+        let salidasTimerInterval = null;
+        const UMBRAL_SALIDA_MIN = parseInt(localStorage.getItem('umbralSalidaMinutos')) || 10;
+
+        async function cargarSalidasActivas() {
+            try {
+                const response = await fetch(`${API_URL}/salidas/activas/${grupoId}`);
+                const data = await response.json();
+                if (data.success) {
+                    salidasActivas = data.data;
+                    renderizarWidgetSalidas();
+                }
+            } catch (err) {
+                console.error('Error al cargar salidas activas:', err);
+            }
+        }
+
+        function renderizarWidgetSalidas() {
+            const widget = document.getElementById('widget-salidas');
+            const contador = document.getElementById('salidas-contador');
+            const lista = document.getElementById('salidas-lista');
+
+            contador.textContent = salidasActivas.length;
+
+            if (salidasActivas.length === 0) {
+                lista.innerHTML = '<div style="text-align: center; color: var(--text-secondary); padding: 10px; font-size: 0.85rem;">Ningún alumno fuera</div>';
+                widget.classList.remove('tiene-alertas');
+                return;
+            }
+
+            let hayAlerta = false;
+            lista.innerHTML = salidasActivas.map(s => {
+                const mins = s.minutosTranscurridos || 0;
+                const segs = 0;
+                const tiempoStr = `${mins}:${String(segs).padStart(2, '0')}`;
+                const iconos = { 'baño': '🚽', 'enfermería': '🏥', 'agua': '💧', 'otros': '🔵' };
+                const icono = iconos[s.tipoSalida] || '🔵';
+                const esAlerta = mins >= UMBRAL_SALIDA_MIN;
+                if (esAlerta) hayAlerta = true;
+
+                return `
+                    <div class="salida-item ${esAlerta ? 'salida-alerta' : ''}" data-salida-id="${s.id}" data-hora-salida="${s.horaSalida}">
+                        <span class="salida-nombre">${s.alumno.nombre.split(' ').slice(0, 2).join(' ')}</span>
+                        <span>${icono}</span>
+                        <span class="salida-timer">${tiempoStr}</span>
+                        <button class="btn-regreso" onclick="registrarRegreso('${s.id}')" title="Registrar regreso">✓</button>
+                    </div>
+                `;
+            }).join('');
+
+            if (hayAlerta) {
+                widget.classList.add('tiene-alertas');
+                reproducirBeepAlerta();
+            } else {
+                widget.classList.remove('tiene-alertas');
+            }
+        }
+
+        function iniciarTimersSalidas() {
+            if (salidasTimerInterval) clearInterval(salidasTimerInterval);
+            salidasTimerInterval = setInterval(() => {
+                const items = document.querySelectorAll('.salida-item');
+                const ahora = new Date();
+                let hayAlerta = false;
+
+                items.forEach(item => {
+                    const horaSalida = new Date(item.dataset.horaSalida);
+                    const diffMs = ahora - horaSalida;
+                    const mins = Math.floor(diffMs / 60000);
+                    const segs = Math.floor((diffMs % 60000) / 1000);
+                    const timer = item.querySelector('.salida-timer');
+                    if (timer) timer.textContent = `${mins}:${String(segs).padStart(2, '0')}`;
+
+                    if (mins >= UMBRAL_SALIDA_MIN) {
+                        item.classList.add('salida-alerta');
+                        hayAlerta = true;
+                    }
+                });
+
+                const widget = document.getElementById('widget-salidas');
+                if (hayAlerta) widget.classList.add('tiene-alertas');
+                else widget.classList.remove('tiene-alertas');
+            }, 1000);
+        }
+
+        let audioCtx = null;
+        function reproducirBeepAlerta() {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.frequency.value = 800;
+                gain.gain.value = 0.3;
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.2);
+            } catch (e) { /* Audio no disponible */ }
+        }
+
+
+        async function registrarRegreso(salidaId) {
+            if (!confirm('¿Registrar regreso del alumno?')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/salidas/${salidaId}/regresar`, {
+                    method: 'PUT'
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    mostrarExito(`Regreso registrado (${data.duracionMinutos} min)`);
+                    await cargarSalidasActivas();
+                } else {
+                    mostrarError(data.mensaje);
+                }
+            } catch (err) {
+                mostrarError('Error de conexión');
+            }
+        }
+
         // Inicializar
         cargarDatos();
         // Cargar vista guardada después de cargar datos
         setTimeout(() => {
             cargarVistaGuardada();
         }, 500);
+
+        // Cargar salidas y mini-actividades después de cargar datos
+        setTimeout(async () => {
+            await cargarSalidasActivas();
+            iniciarTimersSalidas();
+            // Polling cada 30 segundos
+            setInterval(cargarSalidasActivas, 30000);
+
+            // Cargar mini-actividades para cada alumno
+            if (window.alumnosData) {
+                window.alumnosData.forEach(a => cargarMiniActividades(a._id));
+            }
+        }, 1000);
     </script>
 </body>
 </html>

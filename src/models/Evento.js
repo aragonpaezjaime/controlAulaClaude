@@ -76,15 +76,33 @@ const eventoSalidaSchema = new mongoose.Schema({
       },
       message: 'La descripción es obligatoria cuando el tipo de salida es "otros"'
     }
+  },
+
+  // Quién registró la salida
+  registradoPor: {
+    type: String,
+    enum: ['esp32', 'manual'],
+    default: 'manual'
+  },
+
+  // Si se envió alerta por tiempo excedido
+  alertaEnviada: {
+    type: Boolean,
+    default: false
+  },
+
+  // Duración en minutos (se calcula y guarda al registrar regreso)
+  duracionMinutos: {
+    type: Number,
+    default: null
+  },
+
+  // Estado de la salida
+  estado: {
+    type: String,
+    enum: ['activa', 'completada', 'no_regreso'],
+    default: 'activa'
   }
-});
-
-// Campo virtual: Calcula la duración de la salida en minutos
-eventoSalidaSchema.virtual('duracionMinutos').get(function() {
-  if (!this.horaRegreso) return null;
-
-  const diferencia = this.horaRegreso - this.horaSalida;
-  return Math.round(diferencia / 1000 / 60); // Convertir a minutos
 });
 
 // Método de instancia: Obtener el nombre descriptivo del tipo de salida
