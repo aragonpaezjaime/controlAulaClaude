@@ -1,0 +1,13 @@
+{
+  "name": "esp32-salidas-bridge",
+  "version": "1.0.0",
+  "description": "Bridge serial ESP32 <-> API controlAulaClaude",
+  "main": "bridge.js",
+  "scripts": {
+    "start": "node bridge.js"
+  },
+  "dependencies": {
+    "serialport": "^12.0.0",
+    "@serialport/parser-readline": "^12.0.0"
+  }
+}
