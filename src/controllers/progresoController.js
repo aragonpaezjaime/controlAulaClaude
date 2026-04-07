@@ -1,5 +1,7 @@
 const ProgresoSnapshot = require('../models/ProgresoSnapshot');
 const Alumno = require('../models/Alumno');
+const { EventoActividad, EventoDisciplinario } = require('../models/Evento');
+const Asistencia = require('../models/Asistencia');
 
 /**
  * Controlador de Progreso
@@ -312,6 +314,123 @@ exports.obtenerProgresoGrupo = async (req, res) => {
     res.status(500).json({
       success: false,
       mensaje: 'Error al obtener el progreso del grupo',
+      error: error.message
+    });
+  }
+};
+
+// ============================================
+// VISUALIZADOR RPG
+// ============================================
+exports.obtenerVisualizadorRPG = async (req, res) => {
+  try {
+    const { alumnoId } = req.params;
+
+    const alumno = await Alumno.findById(alumnoId).populate('grupo');
+    if (!alumno) {
+      return res.status(404).json({
+        success: false,
+        mensaje: 'Alumno no encontrado'
+      });
+    }
+
+    // Obtener eventos de actividad
+    const eventosActividad = await EventoActividad.find({ alumno: alumnoId })
+      .populate('actividad', 'titulo puntosMaximos')
+      .sort({ fecha: 1 })
+      .lean();
+
+    // Obtener eventos disciplinarios
+    const eventosDisciplinarios = await EventoDisciplinario.find({ alumno: alumnoId })
+      .sort({ fecha: 1 })
+      .lean();
+
+    // Obtener ausencias no justificadas
+    const ausencias = await Asistencia.find({
+      alumno: alumnoId,
+      estado: 'ausente'
+    })
+      .sort({ fecha: 1 })
+      .lean();
+
+    // Unificar eventos
+    const eventos = [];
+
+    eventosActividad.forEach(e => {
+      eventos.push({
+        tipo: 'actividad',
+        nombre: e.actividad ? e.actividad.titulo : 'Actividad',
+        xpObtenido: e.xpGanado,
+        xpMaximo: e.actividad ? e.actividad.puntosMaximos : 0,
+        calificacion: e.calificacion,
+        calificacionMaxima: 10,
+        fecha: e.fecha
+      });
+    });
+
+    eventosDisciplinarios.forEach(e => {
+      eventos.push({
+        tipo: 'disciplinario',
+        tipoDisciplina: e.tipoDisciplina,
+        hpPerdido: e.puntosDescontados,
+        fecha: e.fecha
+      });
+    });
+
+    ausencias.forEach(e => {
+      eventos.push({
+        tipo: 'ausencia',
+        hpPerdido: 5,
+        fecha: e.fecha
+      });
+    });
+
+    // Ordenar por fecha
+    eventos.sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+
+    // Calcular stats
+    const totalBatallas = eventosActividad.length;
+    const batallasGanadas = eventosActividad.filter(e => e.xpGanado > 0).length;
+
+    // Racha máxima consecutiva de batallas ganadas
+    let rachaMaxima = 0;
+    let rachaActual = 0;
+    const actividadesOrdenadas = eventosActividad.sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+    for (const e of actividadesOrdenadas) {
+      if (e.xpGanado > 0) {
+        rachaActual++;
+        if (rachaActual > rachaMaxima) rachaMaxima = rachaActual;
+      } else {
+        rachaActual = 0;
+      }
+    }
+
+    res.json({
+      success: true,
+      data: {
+        alumno: {
+          id: alumno._id,
+          nombre: alumno.nombreCompleto,
+          grupo: alumno.grupo ? `${alumno.grupo.grado}${alumno.grupo.grupo}` : null,
+          avatar: alumno.avatar,
+          avatarConfig: alumno.avatarConfig
+        },
+        stats: {
+          xpFinal: alumno.xp,
+          hpFinal: alumno.salud,
+          totalBatallas,
+          batallasGanadas,
+          rachaMaxima
+        },
+        eventos
+      }
+    });
+
+  } catch (error) {
+    console.error('Error al obtener visualizador RPG:', error);
+    res.status(500).json({
+      success: false,
+      mensaje: 'Error al obtener datos del visualizador',
       error: error.message
     });
   }

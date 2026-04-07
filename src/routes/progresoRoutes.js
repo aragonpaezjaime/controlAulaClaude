@@ -6,7 +6,8 @@ const {
   obtenerProgresoHP,
   obtenerEstadisticas,
   obtenerProgresoCompleto,
-  obtenerProgresoGrupo
+  obtenerProgresoGrupo,
+  obtenerVisualizadorRPG
 } = require('../controllers/progresoController');
 
 /**
@@ -43,5 +44,9 @@ router.get('/estudiante/:claveZipGrade/completo', obtenerProgresoCompleto);
 // GET /api/progreso/grupo/:grupoId/promedio?dias=90
 // Obtener progreso promedio del grupo
 router.get('/grupo/:grupoId/promedio', obtenerProgresoGrupo);
+
+// GET /api/progreso/visualizador/:alumnoId
+// Datos para visualizador RPG
+router.get('/visualizador/:alumnoId', obtenerVisualizadorRPG);
 
 module.exports = router;
