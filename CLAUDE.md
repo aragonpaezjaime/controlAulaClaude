@@ -169,6 +169,25 @@ controlAulaClaude/
 - Bridge: `node esp32-salidas/bridge/bridge.js /dev/ttyUSB0`
 - Ver `esp32-salidas/CLAUDE.md` para documentacion completa del subproyecto
 
+## Cambios Sesion 7 Abr 2026 (version2 branch)
+
+### Commits organizados
+- Todo el trabajo de sesiones 21 y 23 mar que estaba sin commitear fue organizado en 9 commits logicos
+- Branch version2 ahora tiene historial limpio separado de main
+
+### Migracion MongoDB Atlas → Local
+- BD `test` de Atlas migrada a `control-aula` en localhost
+- 2360 documentos en 10 colecciones, integridad verificada (conteos e IDs identicos)
+- `.env` apuntando a `mongodb://localhost:27017/control-aula`
+- mongod habilitado al boot (`systemctl enable mongod`)
+
+### Backups automaticos configurados
+- Script `scripts/backup-mongodb.sh` creado y probado
+- Crontab: domingos 03:00 AM, retencion 8 copias
+
+### .gitignore ESP32
+- Creado `esp32-salidas/.gitignore` para excluir `.pio/` y `node_modules/`
+
 ## API Endpoints Clave
 - `GET/POST /api/grupos` - Gestion de grupos
 - `GET/POST /api/alumnos` - Gestion de alumnos
@@ -192,90 +211,26 @@ controlAulaClaude/
 - El sistema de insignias fue ELIMINADO — no agregar referencias a insignias
 - EventoSalida usa discriminador Mongoose sobre modelo base Evento
 
-## Migracion a MongoDB Local
+## MongoDB Local
 
-**Estado:** PENDIENTE de ejecutar
+**Estado:** COMPLETADO (migrado 2026-04-07)
 
-La base de datos migra de MongoDB Atlas a MongoDB local. El codigo de conexion (`src/config/database.js`) no requiere cambios — solo el `.env`.
-
-### Pasos de migracion
-
-1. Habilitar y arrancar mongod local:
-   ```bash
-   sudo systemctl enable mongod && sudo systemctl start mongod
-   ```
-
-2. Verificar el nombre de la BD en Atlas (la URI actual NO especifica nombre — Mongoose usa `test` por defecto):
-   ```bash
-   mongosh "mongodb+srv://nodejs:1qaz2wsx@cluster0.y0ukf6q.mongodb.net" --eval "db.adminCommand('listDatabases')"
-   ```
-
-3. Exportar datos de Atlas:
-   ```bash
-   mkdir -p /home/jaime/backups/atlas-export
-   mongodump --uri="mongodb+srv://nodejs:1qaz2wsx@cluster0.y0ukf6q.mongodb.net/<NOMBRE_BD>" --out=/home/jaime/backups/atlas-export
-   ```
-
-4. Restaurar en local:
-   ```bash
-   mongorestore --db=control-aula /home/jaime/backups/atlas-export/<NOMBRE_BD>/
-   ```
-
-5. Verificar conteos:
-   ```bash
-   mongosh --eval "use control-aula; db.alumnos.countDocuments()"
-   ```
-
-6. Cambiar `.env`:
-   ```
-   MONGODB_URI=mongodb://localhost:27017/control-aula
-   ```
-   (comentar la linea de Atlas)
-
-7. Probar: `npm run dev` y verificar que los datos cargan en el frontend
-
-**IMPORTANTE:** Conservar el dump de Atlas en `/home/jaime/backups/atlas-export/` como fallback durante al menos 2 semanas. No borrar datos de Atlas inmediatamente.
+- BD: `control-aula` en `mongodb://localhost:27017/control-aula`
+- Migrada desde Atlas (BD `test`) — 2360 documentos, 10 colecciones
+- mongod habilitado al boot via systemctl (`sudo systemctl enable mongod`)
+- Dump de Atlas conservado en `/home/jaime/backups/atlas-export/`
+- Para arrancar el servidor: `npm run dev` (mongod ya corre automaticamente)
 
 ## Respaldos Automaticos (MongoDB Local)
 
-### Script de backup: scripts/backup-mongodb.sh
+**Estado:** COMPLETADO (configurado 2026-04-07)
 
-Crear script bash que ejecute `mongodump` de la BD `control-aula` con gestion de retencion.
-
-```bash
-#!/bin/bash
-BACKUP_DIR="/home/jaime/backups/control-aula"
-DB_NAME="control-aula"
-RETENTION=8
-TIMESTAMP=$(date +%Y-%m-%d_%H-%M)
-FILENAME="${DB_NAME}_${TIMESTAMP}.gz"
-
-mkdir -p "$BACKUP_DIR"
-
-mongodump --db="$DB_NAME" --gzip --archive="$BACKUP_DIR/$FILENAME" 2>> "$BACKUP_DIR/backup.log"
-
-if [ $? -eq 0 ]; then
-    echo "$(date): Backup exitoso → $FILENAME" >> "$BACKUP_DIR/backup.log"
-else
-    echo "$(date): ERROR en backup" >> "$BACKUP_DIR/backup.log"
-fi
-
-# Eliminar backups antiguos (conservar RETENTION mas recientes)
-cd "$BACKUP_DIR"
-ls -t ${DB_NAME}_*.gz 2>/dev/null | tail -n +$((RETENTION + 1)) | xargs -r rm --
-```
-
+- Script: `scripts/backup-mongodb.sh`
+- Crontab: domingos 03:00 AM
 - Ruta de backups: `/home/jaime/backups/control-aula/`
 - Formato: `control-aula_YYYY-MM-DD_HH-MM.gz`
 - Retencion: 8 backups (2 meses de backups semanales)
 - Log: `/home/jaime/backups/control-aula/backup.log`
-
-### Programacion crontab
-
-Ejecucion semanal cada domingo a las 3:00 AM (crontab del usuario jaime):
-```
-0 3 * * 0 /home/jaime/personal/segundo/controlAulaClaude/scripts/backup-mongodb.sh
-```
 
 ### Restaurar un backup
 ```bash
