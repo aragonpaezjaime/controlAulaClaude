@@ -915,7 +915,7 @@
 
             container.innerHTML = alumnos.map((alumno, index) => {
                 const saludClase = alumno.salud <= 30 ? 'low' : alumno.salud <= 60 ? 'medium' : '';
-                const numeroLista = alumno.numeroLista || (index + 1);
+                const numeroLista = alumno.numeroLista || '-';
 
                 // Sistema de XP: 0 a 10000 puntos totales
                 const xpMaximo = 10000;

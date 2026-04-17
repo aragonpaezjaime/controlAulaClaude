@@ -934,7 +934,7 @@
             if (alumnos.length === 0) return;
 
             const alumno = alumnos[indiceActual];
-            const numeroLista = alumno.numeroLista || (indiceActual + 1);
+            const numeroLista = alumno.numeroLista || '-';
 
             // Obtener nombre: usar apodo (nombrePreferido) si existe, si no nombre completo
             const nombreParaMostrar = obtenerNombreParaMostrar(alumno);
