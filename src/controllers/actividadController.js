@@ -348,7 +348,7 @@ const desactivarActividad = async (req, res) => {
 const editarActividad = async (req, res) => {
   try {
     const { actividadId } = req.params;
-    const { titulo, descripcion } = req.body;
+    const { titulo, descripcion, fecha } = req.body;
 
     if (!titulo || !titulo.trim()) {
       return res.status(400).json({
@@ -357,9 +357,12 @@ const editarActividad = async (req, res) => {
       });
     }
 
+    const campos = { titulo: titulo.trim(), descripcion: descripcion ? descripcion.trim() : '' };
+    if (fecha) campos.fecha = fecha;
+
     const actividad = await Actividad.findByIdAndUpdate(
       actividadId,
-      { titulo: titulo.trim(), descripcion: descripcion ? descripcion.trim() : '' },
+      campos,
       { new: true, runValidators: true }
     );
 

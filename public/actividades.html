@@ -434,6 +434,9 @@
             <label style="display: block; margin-bottom: 5px; font-weight: 600;">Título de la actividad:</label>
             <input type="text" id="editar-titulo" class="modal-input" required maxlength="200">
 
+            <label style="display: block; margin-bottom: 5px; font-weight: 600; margin-top: 15px;">Fecha límite:</label>
+            <input type="date" id="editar-fecha" class="modal-input">
+
             <label style="display: block; margin-bottom: 5px; font-weight: 600; margin-top: 15px;">Descripción (opcional):</label>
             <textarea id="editar-descripcion" class="modal-input" rows="3" maxlength="1000"></textarea>
 
@@ -919,6 +922,7 @@
 
             document.getElementById('editar-actividad-id').value = actividadId;
             document.getElementById('editar-titulo').value = actividad.titulo;
+            document.getElementById('editar-fecha').value = actividad.fecha ? new Date(actividad.fecha).toISOString().split('T')[0] : '';
             document.getElementById('editar-descripcion').value = actividad.descripcion || '';
             document.getElementById('modal-editar-actividad').style.display = 'flex';
         }
@@ -930,6 +934,7 @@
         async function guardarEdicionActividad() {
             const actividadId = document.getElementById('editar-actividad-id').value;
             const titulo = document.getElementById('editar-titulo').value.trim();
+            const fecha = document.getElementById('editar-fecha').value;
             const descripcion = document.getElementById('editar-descripcion').value.trim();
 
             if (!titulo) {
@@ -945,7 +950,7 @@
                 const response = await fetch(`${API_URL}/actividades/${actividadId}`, {
                     method: 'PATCH',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ titulo, descripcion })
+                    body: JSON.stringify({ titulo, fecha, descripcion })
                 });
 
                 const data = await response.json();
