@@ -578,6 +578,11 @@
                 </div>
 
                 <div class="form-group">
+                    <label for="editar-numeroLista"># Lista</label>
+                    <input type="number" id="editar-numeroLista" min="1" max="99" placeholder="Ej: 15">
+                </div>
+
+                <div class="form-group">
                     <label for="editar-grupo">Grupo *</label>
                     <select id="editar-grupo" required onchange="verificarCambioGrupo()">
                         <option value="">Seleccionar...</option>
@@ -885,6 +890,7 @@
                     document.getElementById('editar-apellidos').value = alumno.apellidos;
                     document.getElementById('editar-nombrePreferido').value = alumno.nombrePreferido || '';
                     document.getElementById('editar-grupo').value = alumno.grupo._id || alumno.grupo;
+                    document.getElementById('editar-numeroLista').value = alumno.numeroLista || '';
                     document.getElementById('editar-xp').value = alumno.xp || 0;
                     document.getElementById('editar-hp').value = alumno.salud || 100;
 
@@ -923,6 +929,8 @@
             const apellidos = document.getElementById('editar-apellidos').value.trim();
             const nombrePreferido = document.getElementById('editar-nombrePreferido').value.trim();
             const grupo = document.getElementById('editar-grupo').value;
+            const numeroListaVal = document.getElementById('editar-numeroLista').value;
+            const numeroLista = numeroListaVal ? parseInt(numeroListaVal) : undefined;
             const xp = parseInt(document.getElementById('editar-xp').value) || 0;
             const salud = parseInt(document.getElementById('editar-hp').value) || 100;
 
@@ -940,6 +948,7 @@
                         nombre,
                         apellidos,
                         nombrePreferido,
+                        numeroLista,
                         grupo,
                         xp,
                         salud
