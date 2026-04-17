@@ -404,6 +404,25 @@
         </div>
     </div>
 
+    <!-- Modal para editar actividad -->
+    <div id="modal-editar-actividad" class="modal-overlay">
+        <div class="modal">
+            <h3>✏️ Editar Actividad</h3>
+            <input type="hidden" id="editar-actividad-id">
+
+            <label style="display: block; margin-bottom: 5px; font-weight: 600;">Título de la actividad:</label>
+            <input type="text" id="editar-titulo" class="modal-input" required maxlength="200">
+
+            <label style="display: block; margin-bottom: 5px; font-weight: 600; margin-top: 15px;">Descripción (opcional):</label>
+            <textarea id="editar-descripcion" class="modal-input" rows="3" maxlength="1000"></textarea>
+
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="cerrarModalEditarActividad()">Cancelar</button>
+                <button class="btn btn-primary" id="btn-guardar-edicion" onclick="guardarEdicionActividad()">💾 Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const API_URL = '/api';
         const params = new URLSearchParams(window.location.search);
@@ -527,7 +546,11 @@
                          onclick="seleccionarActividad('${actividad._id}')">
                         <div class="actividad-header">
                             <div class="actividad-titulo">${actividad.titulo}</div>
-                            <div class="actividad-puntos">⚡ ${actividad.puntosMaximos} XP</div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <div class="actividad-puntos">⚡ ${actividad.puntosMaximos} XP</div>
+                                <button class="btn btn-secondary" style="padding: 2px 8px; font-size: 0.8rem; min-width: auto;"
+                                    onclick="event.stopPropagation(); abrirModalEditarActividad('${actividad._id}')" title="Editar nombre/descripción">✏️</button>
+                            </div>
                         </div>
                         ${actividad.descripcion ? `<div class="actividad-info">${actividad.descripcion}</div>` : ''}
                         <div class="actividad-info">📅 ${fecha}</div>
@@ -845,6 +868,63 @@
             } catch (error) {
                 console.error('Error:', error);
                 mostrarError('Error al crear la actividad');
+            }
+        }
+
+        // ============================================
+        // MODAL EDITAR ACTIVIDAD
+        // ============================================
+
+        function abrirModalEditarActividad(actividadId) {
+            const actividad = actividades.find(a => a._id === actividadId);
+            if (!actividad) return;
+
+            document.getElementById('editar-actividad-id').value = actividadId;
+            document.getElementById('editar-titulo').value = actividad.titulo;
+            document.getElementById('editar-descripcion').value = actividad.descripcion || '';
+            document.getElementById('modal-editar-actividad').style.display = 'flex';
+        }
+
+        function cerrarModalEditarActividad() {
+            document.getElementById('modal-editar-actividad').style.display = 'none';
+        }
+
+        async function guardarEdicionActividad() {
+            const actividadId = document.getElementById('editar-actividad-id').value;
+            const titulo = document.getElementById('editar-titulo').value.trim();
+            const descripcion = document.getElementById('editar-descripcion').value.trim();
+
+            if (!titulo) {
+                mostrarError('El título es obligatorio');
+                return;
+            }
+
+            const btn = document.getElementById('btn-guardar-edicion');
+            btn.disabled = true;
+            btn.textContent = 'Guardando...';
+
+            try {
+                const response = await fetch(`${API_URL}/actividades/${actividadId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ titulo, descripcion })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    mostrarExito('Actividad actualizada');
+                    cerrarModalEditarActividad();
+                    await cargarActividades();
+                } else {
+                    mostrarError(data.message || 'Error al actualizar');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                mostrarError('Error al actualizar la actividad');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '💾 Guardar Cambios';
             }
         }
 

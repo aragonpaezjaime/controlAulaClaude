@@ -23,6 +23,10 @@ router.get('/grupo/:grupoId', actividadController.obtenerActividadesPorGrupo);
 // GET /api/actividades/:actividadId/estadisticas
 router.get('/:actividadId/estadisticas', actividadController.obtenerActividadConEstadisticas);
 
+// Editar título y descripción de una actividad
+// PATCH /api/actividades/:actividadId
+router.patch('/:actividadId', actividadController.editarActividad);
+
 // Desactivar una actividad
 // PATCH /api/actividades/:actividadId/desactivar
 router.patch('/:actividadId/desactivar', actividadController.desactivarActividad);

@@ -342,6 +342,49 @@ const desactivarActividad = async (req, res) => {
   }
 };
 
+// ============================================
+// EDITAR TÍTULO Y DESCRIPCIÓN DE UNA ACTIVIDAD
+// ============================================
+const editarActividad = async (req, res) => {
+  try {
+    const { actividadId } = req.params;
+    const { titulo, descripcion } = req.body;
+
+    if (!titulo || !titulo.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'El título es obligatorio'
+      });
+    }
+
+    const actividad = await Actividad.findByIdAndUpdate(
+      actividadId,
+      { titulo: titulo.trim(), descripcion: descripcion ? descripcion.trim() : '' },
+      { new: true, runValidators: true }
+    );
+
+    if (!actividad) {
+      return res.status(404).json({
+        success: false,
+        message: 'Actividad no encontrada'
+      });
+    }
+
+    res.json({
+      success: true,
+      message: 'Actividad actualizada exitosamente',
+      data: actividad
+    });
+  } catch (error) {
+    console.error('Error al editar actividad:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error al editar la actividad',
+      error: error.message
+    });
+  }
+};
+
 module.exports = {
   crearActividad,
   obtenerActividadesPorGrupo,
@@ -349,5 +392,6 @@ module.exports = {
   calificarActividad,
   obtenerCalificacionesAlumno,
   desactivarActividad,
+  editarActividad,
   calcularXP // Exportar para uso en otros módulos si es necesario
 };
