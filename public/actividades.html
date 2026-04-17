@@ -39,6 +39,26 @@
             box-shadow: 0 8px 30px rgba(251, 191, 36, 0.3);
         }
 
+        .actividad-card.fuera-de-fecha {
+            border-left: 4px solid #ef4444;
+        }
+
+        .fecha-vencida {
+            color: #ef4444 !important;
+            font-weight: 600;
+        }
+
+        .banner-vencida {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: #ef4444;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+
         .actividad-header {
             display: flex;
             justify-content: space-between;
@@ -348,6 +368,7 @@
                 <h2 style="color: var(--text-primary); margin-bottom: 20px;">
                     Calificar: <span id="actividad-seleccionada-titulo"></span>
                 </h2>
+                <div id="banner-fecha-vencida" class="banner-vencida" style="display: none;"></div>
 
                 <div class="stats-cards">
                     <div class="stat-card">
@@ -535,14 +556,18 @@
             }
 
             container.innerHTML = actividades.map(actividad => {
-                const fecha = new Date(actividad.fecha).toLocaleDateString('es-MX', {
+                const fechaAct = new Date(actividad.fecha);
+                const hoy = new Date();
+                hoy.setHours(0, 0, 0, 0);
+                const vencida = fechaAct < hoy;
+                const fecha = fechaAct.toLocaleDateString('es-MX', {
                     day: '2-digit',
                     month: 'long',
                     year: 'numeric'
                 });
 
                 return `
-                    <div class="actividad-card ${actividadSeleccionada?._id === actividad._id ? 'selected' : ''}"
+                    <div class="actividad-card ${actividadSeleccionada?._id === actividad._id ? 'selected' : ''} ${vencida ? 'fuera-de-fecha' : ''}"
                          onclick="seleccionarActividad('${actividad._id}')">
                         <div class="actividad-header">
                             <div class="actividad-titulo">${actividad.titulo}</div>
@@ -553,7 +578,7 @@
                             </div>
                         </div>
                         ${actividad.descripcion ? `<div class="actividad-info">${actividad.descripcion}</div>` : ''}
-                        <div class="actividad-info">📅 ${fecha}</div>
+                        <div class="actividad-info ${vencida ? 'fecha-vencida' : ''}">${vencida ? '⏰' : '📅'} ${fecha}${vencida ? ' — Fuera de fecha' : ''}</div>
                     </div>
                 `;
             }).join('');
@@ -576,6 +601,19 @@
             document.getElementById('calificacion-section').classList.add('active');
             document.getElementById('actividad-seleccionada-titulo').textContent = actividadSeleccionada.titulo;
             document.getElementById('puntos-maximos').textContent = actividadSeleccionada.puntosMaximos;
+
+            // Banner de fecha vencida
+            const fechaLimite = new Date(actividadSeleccionada.fecha);
+            const hoyCheck = new Date();
+            hoyCheck.setHours(0, 0, 0, 0);
+            const bannerEl = document.getElementById('banner-fecha-vencida');
+            if (fechaLimite < hoyCheck) {
+                const fechaStr = fechaLimite.toLocaleDateString('es-MX', { day: '2-digit', month: 'long', year: 'numeric' });
+                bannerEl.textContent = `⏰ Fecha límite vencida: ${fechaStr}`;
+                bannerEl.style.display = 'block';
+            } else {
+                bannerEl.style.display = 'none';
+            }
 
             // Mostrar y actualizar barra de navegación
             actualizarNavBar();
