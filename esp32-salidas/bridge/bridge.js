@@ -43,7 +43,8 @@ const TIPOS_SALIDA = {
 // ============================================
 function stripAcentos(str) {
     return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-              .replace(/ñ/g, 'n').replace(/Ñ/g, 'N');
+              .replace(/ñ/g, 'n').replace(/Ñ/g, 'N')
+              .replace(/°/g, '');
 }
 
 // ============================================
