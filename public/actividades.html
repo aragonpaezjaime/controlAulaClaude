@@ -48,6 +48,31 @@
             font-weight: 600;
         }
 
+        /* Nav sticky - estado fecha vencida */
+        .nav-actividades-sticky.nav-vencida {
+            border-color: #ef4444;
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.12), rgba(17, 24, 39, 0.95));
+            animation: navPulseRojo 2.5s ease-in-out infinite;
+        }
+        .nav-actividades-sticky.nav-vencida .nav-actividades-row button {
+            border-color: rgba(239, 68, 68, 0.5);
+            background: rgba(239, 68, 68, 0.15);
+        }
+        .nav-actividades-sticky.nav-vencida .nav-actividades-row button:hover {
+            background: rgba(239, 68, 68, 0.4);
+        }
+        .nav-alerta-vencida {
+            color: #ef4444;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-top: 3px;
+            letter-spacing: 0.5px;
+        }
+        @keyframes navPulseRojo {
+            0%, 100% { border-color: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.2); }
+            50% { border-color: #f87171; box-shadow: 0 0 16px rgba(239, 68, 68, 0.35); }
+        }
+
         .banner-vencida {
             background: rgba(239, 68, 68, 0.15);
             border: 1px solid rgba(239, 68, 68, 0.4);
@@ -358,6 +383,7 @@
                     <div class="nav-actividades-info">
                         <div class="nav-titulo">📌 <span id="nav-titulo-text"></span> | <span id="nav-puntos-text"></span>pts</div>
                         <div class="nav-subtitulo">Actividad <span id="nav-posicion"></span> de <span id="nav-total"></span> · <span id="nav-fecha"></span></div>
+                        <div id="nav-alerta-vencida" class="nav-alerta-vencida" style="display: none;"></div>
                     </div>
                     <button id="btn-siguiente" onclick="actividadSiguiente()">Siguiente →</button>
                 </div>
@@ -831,6 +857,23 @@
             document.getElementById('nav-posicion').textContent = indiceActividadActual + 1;
             document.getElementById('nav-total').textContent = actividadesOrdenadas.length;
             document.getElementById('nav-fecha').textContent = fecha;
+
+            // Verificar si la actividad esta fuera de fecha
+            const fechaLimite = new Date(act.fecha);
+            const hoy = new Date();
+            hoy.setHours(0, 0, 0, 0);
+            const vencida = fechaLimite < hoy;
+
+            // Alerta visual en la barra
+            const alertaEl = document.getElementById('nav-alerta-vencida');
+            if (vencida) {
+                nav.classList.add('nav-vencida');
+                alertaEl.textContent = '⚠️ ACTIVIDAD FUERA DE FECHA';
+                alertaEl.style.display = 'block';
+            } else {
+                nav.classList.remove('nav-vencida');
+                alertaEl.style.display = 'none';
+            }
 
             // Habilitar/deshabilitar botones
             document.getElementById('btn-anterior').disabled = indiceActividadActual === 0;
