@@ -39,6 +39,14 @@ const TIPOS_SALIDA = {
 };
 
 // ============================================
+// HELPERS
+// ============================================
+function stripAcentos(str) {
+    return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+              .replace(/ñ/g, 'n').replace(/Ñ/g, 'N');
+}
+
+// ============================================
 // ESTADO
 // ============================================
 let grupos = [];           // Lista de grupos disponibles
@@ -126,9 +134,10 @@ async function registrarSalida(numeroLista, tipoEsp32) {
         const data = await res.json();
 
         if (data.success) {
-            const nombreCorto = alumno.nombre.length > 30
-                ? alumno.nombre.substring(0, 27) + '...'
-                : alumno.nombre;
+            const nombre = stripAcentos(alumno.nombre);
+            const nombreCorto = nombre.length > 30
+                ? nombre.substring(0, 27) + '...'
+                : nombre;
             console.log(`🚪 SALIDA: #${numeroLista} ${alumno.nombre} → ${tipoSalida}`);
             return `OK:${nombreCorto}:Salida registrada`;
         } else {
@@ -170,9 +179,10 @@ async function registrarRegreso(numeroLista) {
         const data = await res.json();
 
         if (data.success) {
-            const nombreCorto = alumno.nombre.length > 30
-                ? alumno.nombre.substring(0, 27) + '...'
-                : alumno.nombre;
+            const nombre = stripAcentos(alumno.nombre);
+            const nombreCorto = nombre.length > 30
+                ? nombre.substring(0, 27) + '...'
+                : nombre;
             console.log(`↩️  REGRESO: #${numeroLista} ${alumno.nombre} → ${data.duracionMinutos} min`);
             return `OK:${nombreCorto}:${data.duracionMinutos} min fuera`;
         } else {
@@ -202,7 +212,7 @@ async function procesarComando(linea, port) {
             const nombre = `${g.grado}${g.grupo} ${g.materia}`;
             // Truncar a 25 chars
             const nombreCorto = nombre.length > 25 ? nombre.substring(0, 22) + '...' : nombre;
-            port.write(`GRUPO:${g._id}:${nombreCorto}\n`);
+            port.write(`GRUPO:${g._id}:${stripAcentos(nombreCorto)}\n`);
         }
         port.write(`FIN_GRUPOS:${grupos.length}\n`);
         console.log(`📋 Enviados ${grupos.length} grupos al ESP32`);
@@ -221,7 +231,7 @@ async function procesarComando(linea, port) {
         grupoActual = { _id: grupo._id, nombre: `${grupo.grado}°${grupo.grupo}` };
         const cantidad = await cargarAlumnos(id);
         console.log(`📚 Grupo seleccionado: ${grupo.grado}°${grupo.grupo} ${grupo.materia} (${cantidad} alumnos)`);
-        return `GRUPO_OK:${grupoActual.nombre} ${grupo.materia}:${cantidad}`;
+        return `GRUPO_OK:${stripAcentos(grupoActual.nombre)} ${stripAcentos(grupo.materia)}:${cantidad}`;
     }
 
     // SALIDA:12:bano
@@ -321,7 +331,7 @@ async function main() {
         const respuesta = await procesarComando(linea, port);
 
         if (respuesta) {
-            port.write(respuesta + '\n');
+            port.write(stripAcentos(respuesta) + '\n');
         }
     });
 

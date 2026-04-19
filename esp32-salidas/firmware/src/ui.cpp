@@ -15,18 +15,18 @@ int paginaGrupos = 0;
 #define BTN_MY   35
 #define BTN_GAP  6
 
-// Teclado numerico
+// Teclado numerico (compactado para caber en 240px)
 #define KEY_W    70
-#define KEY_H    38
+#define KEY_H    34
 #define KEY_X0   55
-#define KEY_Y0   75
-#define KEY_GAP  6
+#define KEY_Y0   72
+#define KEY_GAP  4
 
 // Grupos por pagina
 #define GRUPOS_POR_PAG 4
 
 static const char* tituloAccion[] = {
-    "SALIDA AL BANO",
+    "SALIDA AL WC",
     "SALIDA POR AGUA",
     "SALIDA ENFERMERIA",
     "REGISTRAR REGRESO"
@@ -198,7 +198,7 @@ void dibujarPantallaPrincipal(const char* grupoNombre) {
     int y1 = BTN_MY;
     int y2 = BTN_MY + BTN_H + BTN_GAP;
 
-    dibujarBotonConIcono(x1, y1, BTN_W, BTN_H, 0, "Bano",     C_PURPURA);
+    dibujarBotonConIcono(x1, y1, BTN_W, BTN_H, 0, "WC",       C_PURPURA);
     dibujarBotonConIcono(x2, y1, BTN_W, BTN_H, 1, "Agua",     C_CYAN);
     dibujarBotonConIcono(x1, y2, BTN_W, BTN_H, 2, "Enferm",   C_VERDE);
     dibujarBotonConIcono(x2, y2, BTN_W, BTN_H, 3, "Regreso",  C_DORADO);
@@ -219,17 +219,31 @@ void dibujarTeclado(TipoAccion accion, const char* numeroActual) {
         default:                colorAccion = C_DORADO;  break;
     }
 
-    tft.setTextColor(colorAccion, C_FONDO);
-    textoCentrado(SCREEN_W/2, 8, tituloAccion[(int)accion], 1);
+    // Barra superior con boton Volver + titulo de accion
+    tft.fillRoundRect(0, 0, SCREEN_W, 25, 0, C_BOTON_BG);
 
+    // Boton "< Volver" a la izquierda
+    tft.fillRoundRect(4, 2, 68, 21, 4, C_FONDO);
+    tft.drawRoundRect(4, 2, 68, 21, 4, C_GRIS);
+    tft.setTextColor(C_GRIS, C_FONDO);
+    textoCentrado(38, 12, "< Volver", 1);
+
+    // Titulo de accion a la derecha del boton
+    tft.setTextColor(colorAccion, C_BOTON_BG);
+    tft.setTextSize(1);
+    tft.setCursor(80, 9);
+    tft.print(tituloAccion[(int)accion]);
+
+    // Campo "No. Lista:"
     tft.setTextColor(C_TEXTO, C_FONDO);
-    textoCentrado(SCREEN_W/2, 30, "No. Lista:", 2);
+    textoCentrado(SCREEN_W/2, 35, "No. Lista:", 2);
 
-    tft.fillRoundRect(SCREEN_W/2 - 50, 44, 100, 26, 6, C_BOTON_BG);
-    tft.drawRoundRect(SCREEN_W/2 - 50, 44, 100, 26, 6, colorAccion);
+    tft.fillRoundRect(SCREEN_W/2 - 50, 48, 100, 22, 6, C_BOTON_BG);
+    tft.drawRoundRect(SCREEN_W/2 - 50, 48, 100, 22, 6, colorAccion);
     tft.setTextColor(C_TEXTO, C_BOTON_BG);
-    textoCentrado(SCREEN_W/2, 57, numeroActual, 2);
+    textoCentrado(SCREEN_W/2, 59, numeroActual, 2);
 
+    // Teclado numerico
     const char teclas[12][3] = {"1","2","3", "4","5","6", "7","8","9", "<","0","OK"};
 
     for (int i = 0; i < 12; i++) {
@@ -248,13 +262,6 @@ void dibujarTeclado(TipoAccion accion, const char* numeroActual) {
         tft.setTextColor(texColor, C_BOTON_BG);
         textoCentrado(x + KEY_W/2, y + KEY_H/2, teclas[i], 2);
     }
-
-    int cancelY = KEY_Y0 + 4 * (KEY_H + KEY_GAP);
-    int cancelW = 3 * KEY_W + 2 * KEY_GAP;
-    tft.fillRoundRect(KEY_X0, cancelY, cancelW, KEY_H, 6, C_BOTON_BG);
-    tft.drawRoundRect(KEY_X0, cancelY, cancelW, KEY_H, 6, C_ROJO);
-    tft.setTextColor(C_ROJO, C_BOTON_BG);
-    textoCentrado(KEY_X0 + cancelW/2, cancelY + KEY_H/2, "Cancelar", 2);
 }
 
 // ============================================
@@ -349,6 +356,11 @@ int detectarToquePrincipal(uint16_t x, uint16_t y) {
 }
 
 char detectarToqueTeclado(uint16_t x, uint16_t y) {
+    // Boton "< Volver" en barra superior izquierda
+    if (x >= 4 && x < 72 && y < 25) {
+        return 'X';
+    }
+
     const char mapa[] = {'1','2','3', '4','5','6', '7','8','9', 'B','0','C'};
 
     for (int i = 0; i < 12; i++) {
@@ -360,12 +372,6 @@ char detectarToqueTeclado(uint16_t x, uint16_t y) {
         if (x >= bx && x < bx+KEY_W && y >= by && y < by+KEY_H) {
             return mapa[i];
         }
-    }
-
-    int cancelY = KEY_Y0 + 4 * (KEY_H + KEY_GAP);
-    int cancelW = 3 * KEY_W + 2 * KEY_GAP;
-    if (x >= KEY_X0 && x < KEY_X0+cancelW && y >= cancelY && y < cancelY+KEY_H) {
-        return 'X';
     }
 
     return 0;
