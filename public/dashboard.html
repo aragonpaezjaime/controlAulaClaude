@@ -493,6 +493,334 @@
             background: rgba(239, 68, 68, 0.2);
             color: #ef4444;
         }
+
+        /* ============================================
+           TIMELINE DE ACTIVIDADES
+           ============================================ */
+        .timeline-modal {
+            max-width: 650px;
+            max-height: 85vh;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+            padding: 0 !important;
+        }
+
+        .timeline-close {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: var(--text-secondary);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            z-index: 10;
+        }
+        .timeline-close:hover {
+            background: rgba(239, 68, 68, 0.3);
+            color: #fff;
+            border-color: #ef4444;
+        }
+
+        /* Header */
+        .timeline-header {
+            padding: 28px 28px 20px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.1) 100%);
+            border-bottom: 1px solid rgba(139, 92, 246, 0.25);
+        }
+        .timeline-header h3 {
+            margin: 0 0 16px 0;
+            font-size: 1.15rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-gold), #fde68a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 0.5px;
+        }
+
+        /* Barra de progreso resumen */
+        .timeline-progreso-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .timeline-progreso-bar {
+            flex: 1;
+            height: 10px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+        }
+        .timeline-progreso-fill {
+            height: 100%;
+            border-radius: 5px;
+            background: linear-gradient(90deg, var(--secondary-color), var(--accent-gold));
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        .timeline-progreso-fill::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: barShimmer 2s ease-in-out infinite;
+        }
+        .timeline-progreso-texto {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--accent-gold);
+            min-width: 36px;
+            text-align: right;
+        }
+
+        /* Stats row */
+        .timeline-stats-row {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .tl-stat {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        .tl-stat strong {
+            color: var(--text-primary);
+        }
+
+        /* Timeline container */
+        .timeline-container {
+            padding: 24px 28px 28px;
+            position: relative;
+        }
+        .timeline-container::before {
+            content: '';
+            position: absolute;
+            left: 46px;
+            top: 24px;
+            bottom: 28px;
+            width: 2px;
+            background: linear-gradient(to bottom, var(--secondary-color), rgba(139, 92, 246, 0.15));
+            animation: lineGrow 0.8s ease-out;
+            transform-origin: top;
+        }
+
+        /* Nodo individual */
+        .timeline-node {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 16px;
+            position: relative;
+            opacity: 0;
+            animation: timelineNodeEnter 0.45s ease forwards;
+            animation-delay: var(--delay, 0s);
+        }
+        .timeline-node:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Dot */
+        .timeline-dot {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--bg-darker, #0f1218);
+            border: 2.5px solid #6b7280;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .timeline-dot-inner {
+            font-size: 0.7rem;
+            font-weight: 800;
+            color: #9ca3af;
+        }
+        .timeline-node:hover .timeline-dot {
+            transform: scale(1.15);
+        }
+
+        /* Dot colores por estado */
+        .timeline-node.tl-ok .timeline-dot {
+            border-color: #10b981;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.4), 0 0 20px rgba(16, 185, 129, 0.15);
+            animation: dotPulse 2.5s ease-in-out infinite;
+        }
+        .timeline-node.tl-ok .timeline-dot-inner { color: #10b981; }
+
+        .timeline-node.tl-mid .timeline-dot {
+            border-color: #f59e0b;
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.35);
+        }
+        .timeline-node.tl-mid .timeline-dot-inner { color: #f59e0b; }
+
+        .timeline-node.tl-miss .timeline-dot {
+            border-color: #ef4444;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.35);
+        }
+        .timeline-node.tl-miss .timeline-dot-inner { color: #ef4444; }
+
+        .timeline-node.tl-pending .timeline-dot {
+            border-color: #4b5563;
+            border-style: dashed;
+        }
+        .timeline-node.tl-pending .timeline-dot-inner { color: #6b7280; }
+
+        /* Content card */
+        .timeline-content {
+            flex: 1;
+            background: linear-gradient(145deg, rgba(31, 41, 55, 0.8), rgba(17, 24, 39, 0.9));
+            border: 1px solid rgba(75, 85, 99, 0.4);
+            border-radius: 12px;
+            padding: 14px 16px;
+            transition: all 0.3s ease;
+            min-width: 0;
+        }
+        .timeline-node:hover .timeline-content {
+            transform: translateX(4px);
+            border-color: rgba(139, 92, 246, 0.5);
+            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.15);
+        }
+
+        .timeline-content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .timeline-titulo {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .timeline-fecha {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            padding-top: 2px;
+        }
+        .timeline-puntos-max {
+            font-size: 0.7rem;
+            color: #6b7280;
+            margin-bottom: 6px;
+        }
+
+        /* Calificacion y XP */
+        .timeline-calificacion {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .tl-cal {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        .tl-xp {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--accent-gold);
+            background: rgba(251, 191, 36, 0.12);
+            border: 1px solid rgba(251, 191, 36, 0.25);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        .tl-sin-calificar {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #6b7280;
+            font-style: italic;
+        }
+
+        /* Mini barra por actividad */
+        .timeline-barra-mini {
+            height: 5px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 6px;
+        }
+        .timeline-barra-fill {
+            height: 100%;
+            border-radius: 3px;
+            animation: progressFill 0.8s ease forwards;
+            animation-delay: var(--delay, 0s);
+        }
+        .timeline-barra-fill.tl-ok { background: linear-gradient(90deg, #10b981, #34d399); }
+        .timeline-barra-fill.tl-mid { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .timeline-barra-fill.tl-miss { background: linear-gradient(90deg, #ef4444, #f87171); }
+        .timeline-barra-fill.tl-pending {
+            background: repeating-linear-gradient(
+                -45deg,
+                rgba(75, 85, 99, 0.3),
+                rgba(75, 85, 99, 0.3) 4px,
+                transparent 4px,
+                transparent 8px
+            );
+            width: 100% !important;
+        }
+
+        /* Feedback */
+        .timeline-feedback {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            font-style: italic;
+            padding-top: 2px;
+        }
+
+        /* Keyframes */
+        @keyframes timelineNodeEnter {
+            from { opacity: 0; transform: translateX(-20px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes dotPulse {
+            0%, 100% { box-shadow: 0 0 10px rgba(16, 185, 129, 0.4), 0 0 20px rgba(16, 185, 129, 0.15); }
+            50%      { box-shadow: 0 0 14px rgba(16, 185, 129, 0.6), 0 0 28px rgba(16, 185, 129, 0.25); }
+        }
+        @keyframes progressFill {
+            from { width: 0; }
+        }
+        @keyframes barShimmer {
+            0%   { transform: translateX(-100%); }
+            100% { transform: translateX(200%); }
+        }
+        @keyframes lineGrow {
+            from { transform: scaleY(0); }
+            to   { transform: scaleY(1); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .timeline-modal { max-width: 95vw; }
+            .timeline-header { padding: 20px 18px 16px; }
+            .timeline-container { padding: 18px 18px 20px; }
+            .timeline-container::before { left: 35px; }
+            .timeline-dot { width: 30px; height: 30px; }
+            .timeline-dot-inner { font-size: 0.6rem; }
+            .timeline-content { padding: 10px 12px; }
+            .timeline-stats-row { gap: 10px; }
+        }
     </style>
 </head>
 <body>
@@ -748,6 +1076,11 @@
         </div>
     </div>
 
+    <!-- Modal Timeline de Actividades -->
+    <div id="modal-timeline" class="modal-overlay" onclick="if(event.target===this)cerrarModal('timeline')">
+        <div class="modal timeline-modal" id="timeline-body"></div>
+    </div>
+
     <!-- Modal para cambiar estado de asistencia (Modo Clase Activa) -->
     <div id="modal-cambiar-estado" class="modal-overlay">
         <div class="modal">
@@ -970,7 +1303,7 @@
                         </div>
 
                         <div class="alumno-stats">
-                            <div class="stat-box" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(79, 70, 229, 0.15)); border-color: rgba(99, 102, 241, 0.4); padding: 8px;">
+                            <div class="stat-box" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(79, 70, 229, 0.15)); border-color: rgba(99, 102, 241, 0.4); padding: 8px; cursor: pointer;" onclick="abrirTimeline('${alumno._id}', '${alumno.nombreCompleto.replace(/'/g, "\\'")}')" title="Click para ver timeline">
                                 <div class="stat-label" style="font-size: 0.7rem;">📋 Actividades</div>
                                 <div class="stat-value" style="font-size: 0.75rem; line-height: 1.4;" id="mini-act-${alumno._id}">-</div>
                             </div>
@@ -1856,6 +2189,147 @@
                 el.innerHTML = html;
             } catch (err) {
                 // Silenciosamente ignorar errores
+            }
+        }
+
+        // ============================================
+        // TIMELINE DE ACTIVIDADES POR ALUMNO
+        // ============================================
+        async function abrirTimeline(alumnoId, nombreCompleto) {
+            const modal = document.getElementById('modal-timeline');
+            const body = document.getElementById('timeline-body');
+
+            // Mostrar loading
+            body.innerHTML = `
+                <button class="timeline-close" onclick="cerrarModal('timeline')">✕</button>
+                <div class="timeline-header">
+                    <h3>⚔️ MISIONES DE: ${nombreCompleto}</h3>
+                    <div style="text-align:center;padding:30px;">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            `;
+            modal.classList.add('active');
+
+            try {
+                const [actividades, calRes] = await Promise.all([
+                    cargarActividadesGrupo(),
+                    fetch(`${API_URL}/actividades/alumno/${alumnoId}/calificaciones`)
+                ]);
+                const calData = await calRes.json();
+
+                // Mapa de calificaciones
+                const calMap = {};
+                if (calData.success && calData.data) {
+                    calData.data.forEach(c => {
+                        const actId = c.actividad?._id || c.actividad;
+                        calMap[actId] = {
+                            calificacion: c.calificacion,
+                            xpGanado: c.xpGanado,
+                            feedback: c.feedback
+                        };
+                    });
+                }
+
+                // Estadisticas de resumen
+                let completadas = 0, sumaCal = 0, totalXP = 0;
+                actividades.forEach(act => {
+                    const cal = calMap[act._id];
+                    if (cal != null) {
+                        completadas++;
+                        sumaCal += cal.calificacion;
+                        totalXP += cal.xpGanado;
+                    }
+                });
+                const promedio = completadas > 0 ? (sumaCal / completadas).toFixed(1) : '-';
+                const porcentaje = actividades.length > 0 ? Math.round((completadas / actividades.length) * 100) : 0;
+
+                // Ordenar: mas reciente primero
+                const actOrd = [...actividades].sort(
+                    (a, b) => new Date(b.fecha || b.fechaCreacion) - new Date(a.fecha || a.fechaCreacion)
+                );
+
+                // Generar nodos
+                const nodosHTML = actOrd.map((act, i) => {
+                    const cal = calMap[act._id];
+                    const delay = (i * 0.06).toFixed(2);
+                    const fecha = new Date(act.fecha || act.fechaCreacion);
+                    const fechaStr = fecha.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' });
+
+                    let clase, dotContent, calHTML;
+                    if (cal == null) {
+                        clase = 'tl-pending';
+                        dotContent = '?';
+                        calHTML = '<span class="tl-sin-calificar">SIN CALIFICAR</span>';
+                    } else if (cal.calificacion >= 9) {
+                        clase = 'tl-ok';
+                        dotContent = cal.calificacion;
+                        calHTML = `<span class="tl-cal">${cal.calificacion}/10</span><span class="tl-xp">+${cal.xpGanado} XP</span>`;
+                    } else if (cal.calificacion >= 6) {
+                        clase = 'tl-mid';
+                        dotContent = cal.calificacion;
+                        calHTML = `<span class="tl-cal">${cal.calificacion}/10</span><span class="tl-xp">+${cal.xpGanado} XP</span>`;
+                    } else {
+                        clase = 'tl-miss';
+                        dotContent = cal.calificacion;
+                        calHTML = `<span class="tl-cal">${cal.calificacion}/10</span><span class="tl-xp">+${cal.xpGanado} XP</span>`;
+                    }
+
+                    const barWidth = cal ? Math.round((cal.calificacion / 10) * 100) : 0;
+                    const feedbackHTML = cal && cal.feedback ? `<div class="timeline-feedback">"${cal.feedback}"</div>` : '';
+
+                    return `
+                        <div class="timeline-node ${clase}" style="--delay: ${delay}s">
+                            <div class="timeline-dot">
+                                <div class="timeline-dot-inner">${dotContent}</div>
+                            </div>
+                            <div class="timeline-content">
+                                <div class="timeline-content-header">
+                                    <div class="timeline-titulo">${act.titulo}</div>
+                                    <div class="timeline-fecha">${fechaStr}</div>
+                                </div>
+                                <div class="timeline-puntos-max">${act.puntosMaximos} pts max</div>
+                                <div class="timeline-calificacion">${calHTML}</div>
+                                <div class="timeline-barra-mini">
+                                    <div class="timeline-barra-fill ${clase}" style="--delay: ${delay}s; width: ${barWidth}%"></div>
+                                </div>
+                                ${feedbackHTML}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                // Renderizar
+                body.innerHTML = `
+                    <button class="timeline-close" onclick="cerrarModal('timeline')">✕</button>
+                    <div class="timeline-header">
+                        <h3>⚔️ MISIONES DE: ${nombreCompleto}</h3>
+                        <div class="timeline-progreso-container">
+                            <div class="timeline-progreso-bar">
+                                <div class="timeline-progreso-fill" style="width: ${porcentaje}%"></div>
+                            </div>
+                            <span class="timeline-progreso-texto">${porcentaje}%</span>
+                        </div>
+                        <div class="timeline-stats-row">
+                            <span class="tl-stat">📋 Completadas: <strong>${completadas}/${actividades.length}</strong></span>
+                            <span class="tl-stat">⭐ Promedio: <strong>${promedio}</strong></span>
+                            <span class="tl-stat">⚡ XP: <strong>${totalXP.toLocaleString()}</strong></span>
+                        </div>
+                    </div>
+                    <div class="timeline-container">
+                        ${nodosHTML || '<p style="text-align:center;color:#6b7280;padding:30px;">No hay actividades registradas</p>'}
+                    </div>
+                `;
+            } catch (err) {
+                body.innerHTML = `
+                    <button class="timeline-close" onclick="cerrarModal('timeline')">✕</button>
+                    <div class="timeline-header">
+                        <h3>⚔️ MISIONES DE: ${nombreCompleto}</h3>
+                    </div>
+                    <div style="text-align:center;padding:40px;color:#ef4444;">
+                        Error al cargar actividades
+                    </div>
+                `;
             }
         }
 
