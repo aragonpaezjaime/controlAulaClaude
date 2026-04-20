@@ -320,6 +320,7 @@ const obtenerTablaAsistencias = async (req, res) => {
       return {
         alumnoId: alumno._id,
         nombreCompleto: `${alumno.nombre} ${alumno.apellidos}`,
+        numeroLista: alumno.numeroLista,
         asistencias: filaAsistencias,
         resumen,
       };

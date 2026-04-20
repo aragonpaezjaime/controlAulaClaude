@@ -175,7 +175,7 @@ const obtenerRankingGrupo = async (req, res) => {
 
     // Obtener alumnos del grupo ordenados por XP
     const ranking = await Alumno.find({ grupo: grupoId, activo: true })
-      .select('nombre apellidos xp salud')
+      .select('nombre apellidos xp salud numeroLista')
       .sort({ xp: -1 })
       .limit(parseInt(limite));
 
@@ -184,6 +184,7 @@ const obtenerRankingGrupo = async (req, res) => {
       posicion: index + 1,
       alumnoId: alumno._id,
       nombreCompleto: `${alumno.nombre} ${alumno.apellidos}`,
+      numeroLista: alumno.numeroLista,
       xp: alumno.xp,
       hp: alumno.salud
     }));
