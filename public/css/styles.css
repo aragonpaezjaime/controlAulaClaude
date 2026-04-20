@@ -417,6 +417,34 @@ body::before {
   to { transform: rotate(360deg); }
 }
 
+/* Circulo de numero de lista reutilizable */
+.num-lista-circle {
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.5), rgba(99, 102, 241, 0.3));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  color: #c4b5fd;
+  border: 2px solid var(--accent-gold);
+  box-shadow: var(--glow-gold);
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+.num-lista-circle::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  border-radius: 50%;
+  background: linear-gradient(45deg, var(--accent-gold), transparent, var(--accent-gold));
+  z-index: -1;
+  animation: rotate 3s linear infinite;
+}
+
 .alumno-info {
   flex: 1;
 }
