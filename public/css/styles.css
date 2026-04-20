@@ -430,15 +430,12 @@ body::before {
   box-shadow: var(--glow-gold);
   flex-shrink: 0;
   position: relative;
-  overflow: hidden;
+  z-index: 0;
 }
-.num-lista-circle::after {
+.num-lista-circle::before {
   content: '';
   position: absolute;
-  top: -2px;
-  left: -2px;
-  right: -2px;
-  bottom: -2px;
+  inset: -2px;
   border-radius: 50%;
   background: linear-gradient(45deg, var(--accent-gold), transparent, var(--accent-gold));
   z-index: -1;
