@@ -491,7 +491,7 @@ const obtenerHistorial = async (req, res) => {
 
     // Obtener eventos
     const eventos = await Evento.find(filtro)
-      .populate('alumno', 'nombre apellidos grupo')
+      .populate('alumno', 'nombre apellidos grupo numeroLista')
       .populate('grupo', 'grado grupo nivel')
       .sort({ fecha: -1 })
       .limit(parseInt(limite));

@@ -8,7 +8,8 @@ const {
   obtenerHistorial,
   marcarAlerta,
   obtenerInforme,
-  migrarEstado
+  migrarEstado,
+  cerrarSalidasGrupo
 } = require('../controllers/salidaController');
 
 // POST /api/salidas/iniciar — Registrar nueva salida
@@ -31,5 +32,8 @@ router.put('/:id/alerta', marcarAlerta);
 
 // POST /api/salidas/migrar-estado — Migrar datos viejos al nuevo campo estado
 router.post('/migrar-estado', migrarEstado);
+
+// POST /api/salidas/cerrar-grupo/:grupoId — Cerrar salidas activas al finalizar clase
+router.post('/cerrar-grupo/:grupoId', cerrarSalidasGrupo);
 
 module.exports = router;

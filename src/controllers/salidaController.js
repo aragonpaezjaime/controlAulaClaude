@@ -437,3 +437,48 @@ exports.migrarEstado = async (req, res) => {
     });
   }
 };
+
+/**
+ * Cerrar todas las salidas activas de un grupo como no_regreso
+ * POST /api/salidas/cerrar-grupo/:grupoId
+ * Se usa al finalizar clase para detener timers pendientes
+ */
+exports.cerrarSalidasGrupo = async (req, res) => {
+  try {
+    const { grupoId } = req.params;
+
+    // Obtener alumnos del grupo
+    const alumnos = await Alumno.find({ grupo: grupoId, activo: true }).select('_id');
+    const alumnoIds = alumnos.map(a => a._id);
+
+    // Marcar todas las salidas activas del grupo como no_regreso
+    const resultado = await EventoSalida.updateMany(
+      {
+        alumno: { $in: alumnoIds },
+        estado: 'activa'
+      },
+      {
+        $set: {
+          estado: 'no_regreso',
+          duracionMinutos: null
+        }
+      }
+    );
+
+    console.log(`🔒 Clase finalizada: ${resultado.modifiedCount} salida(s) cerrada(s) como no_regreso`);
+
+    res.json({
+      success: true,
+      mensaje: `${resultado.modifiedCount} salida(s) cerrada(s)`,
+      cerradas: resultado.modifiedCount
+    });
+
+  } catch (error) {
+    console.error('Error al cerrar salidas del grupo:', error);
+    res.status(500).json({
+      success: false,
+      mensaje: 'Error al cerrar salidas',
+      error: error.message
+    });
+  }
+};

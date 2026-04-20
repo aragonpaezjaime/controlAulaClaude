@@ -429,14 +429,9 @@
                     `${evento.alumno.nombre} ${evento.alumno.apellidos}` :
                     'N/A';
 
-                // Avatar de robot único
-                const avatarUrl = evento.alumno ?
-                    `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(alumnoNombre)}` :
-                    '';
-
                 const alumnoConAvatar = evento.alumno ?
                     `<div style="display: flex; align-items: center; gap: 8px;">
-                        <img src="${avatarUrl}" alt="${alumnoNombre}" style="width: 25px; height: 25px; border-radius: 50%;">
+                        <div style="width:25px;height:25px;border-radius:50%;background:rgba(139,92,246,0.3);border:2px solid rgba(139,92,246,0.5);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.65rem;color:#c4b5fd;flex-shrink:0;">${evento.alumno.numeroLista || ''}</div>
                         <span>${alumnoNombre}</span>
                     </div>` :
                     alumnoNombre;

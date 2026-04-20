@@ -313,9 +313,6 @@
                 const xpMaximo = 10000;
                 const porcentajeXP = (alumno.xp / xpMaximo) * 100;
 
-                // Avatar de robot único
-                const avatarUrl = `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(alumno.nombreCompleto)}`;
-
                 const item = document.createElement('div');
                 item.className = `ranking-item${isTop3 ? ' top-3' : ''}`;
 
@@ -325,7 +322,7 @@
                     </div>
 
                     <div class="ranking-avatar">
-                        <img src="${avatarUrl}" alt="${alumno.nombreCompleto}" style="width: 50px; height: 50px; border-radius: 50%;">
+                        <div style="width:50px;height:50px;border-radius:50%;background:rgba(139,92,246,0.3);border:2px solid rgba(139,92,246,0.5);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.2rem;color:#c4b5fd;">${alumno.numeroLista || ''}</div>
                     </div>
 
                     <div class="ranking-info">

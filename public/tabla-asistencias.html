@@ -577,12 +577,9 @@
                     tr.classList.add('alerta-faltas');
                 }
 
-                // Avatar de robot único
-                const avatarUrl = `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(alumno.nombreCompleto)}`;
-
-                // Columna de nombre con avatar
+                // Columna de nombre con numero de lista
                 tr.innerHTML = `<td style="display: flex; align-items: center; gap: 10px;">
-                    <img src="${avatarUrl}" alt="${alumno.nombreCompleto}" style="width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;">
+                    <div style="width:30px;height:30px;border-radius:50%;background:rgba(139,92,246,0.3);border:2px solid rgba(139,92,246,0.5);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.8rem;color:#c4b5fd;flex-shrink:0;">${alumno.numeroLista || ''}</div>
                     <span>${alumno.nombreCompleto}</span>
                 </td>`;
 
