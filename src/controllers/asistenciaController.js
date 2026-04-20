@@ -245,7 +245,7 @@ const obtenerTablaAsistencias = async (req, res) => {
 
     // Obtener todos los alumnos del grupo
     const alumnos = await Alumno.find({ grupo: grupoId, activo: true })
-      .select("nombre apellidos")
+      .select("nombre apellidos numeroLista")
       .sort({ apellidos: 1 });
 
     // Obtener todas las asistencias en el rango de fechas
