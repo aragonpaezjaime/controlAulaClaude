@@ -186,7 +186,7 @@
 
         .grilla-header {
             display: grid;
-            grid-template-columns: 50px 1fr 150px 200px 150px 80px;
+            grid-template-columns: 1fr 150px 200px 150px 80px;
             gap: 15px;
             padding: 15px;
             background: rgba(139, 92, 246, 0.2);
@@ -198,7 +198,7 @@
 
         .grilla-row {
             display: grid;
-            grid-template-columns: 50px 1fr 150px 200px 150px 80px;
+            grid-template-columns: 1fr 150px 200px 150px 80px;
             gap: 15px;
             padding: 15px;
             background: rgba(31, 41, 55, 0.5);
@@ -330,7 +330,7 @@
 
         @media (max-width: 768px) {
             .grilla-header, .grilla-row {
-                grid-template-columns: 40px 1fr 80px 120px;
+                grid-template-columns: 1fr 80px 120px;
                 gap: 10px;
             }
 
@@ -413,7 +413,6 @@
                 </div>
 
                 <div class="grilla-header">
-                    <div>#</div>
                     <div>Alumno</div>
                     <div>Calificación</div>
                     <div class="feedback-column">Feedback</div>
@@ -689,7 +688,6 @@
 
                 return `
                     <div class="grilla-row" data-alumno-id="${alumno._id}">
-                        <div>${index + 1}</div>
                         <div style="display: flex; align-items: center; gap: 10px;">
                             <div class="num-lista-circle" style="width:40px;height:40px;font-size:0.9rem;">${alumno.numeroLista || ''}</div>
                             <span class="alumno-nombre">${alumno.nombreCompleto}</span>
