@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tabla de Asistencias — Control de Aula</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg:      #060810;
+  --bg2:     #0a0f1e;
+  --bg3:     #0f1628;
+  --card:    #0c1120;
+  --card2:   #111828;
+  --cyan:    #00e5ff;
+  --purple:  #a855f7;
+  --purple2: #7c3aed;
+  --gold:    #fbbf24;
+  --gold2:   #f59e0b;
+  --green:   #10b981;
+  --red:     #ef4444;
+  --blue:    #3b82f6;
+  --t1:      #e2e8f0;
+  --t2:      #94a3b8;
+  --t3:      #475569;
+  --border:  rgba(0,229,255,0.15);
+}
+
+body {
+  font-family: 'Rajdhani', sans-serif;
+  background: var(--bg);
+  color: var(--t1);
+  min-height: 100vh;
+}
+body::before {
+  content:''; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(circle at 10% 10%, rgba(0,229,255,0.04) 0%, transparent 40%),
+    radial-gradient(circle at 90% 90%, rgba(168,85,247,0.04) 0%, transparent 40%),
+    linear-gradient(rgba(0,229,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,0.025) 1px, transparent 1px);
+  background-size: auto,auto,60px 60px,60px 60px;
+}
+.scanlines {
+  position:fixed; inset:0; z-index:200; pointer-events:none;
+  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.022) 3px, rgba(0,0,0,0.022) 4px);
+}
+
+.wrap { max-width:1400px; margin:0 auto; padding:24px 22px; position:relative; z-index:1; }
+
+/* ── HEADER ── */
+.header {
+  background: linear-gradient(135deg, rgba(10,15,30,0.97), rgba(15,22,40,0.97));
+  border:1px solid var(--border);
+  border-radius:16px; padding:28px 34px;
+  margin-bottom:24px; position:relative; overflow:hidden;
+  box-shadow: 0 0 40px rgba(0,229,255,0.05), 0 16px 40px rgba(0,0,0,0.5);
+}
+.header::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, transparent, var(--cyan), var(--purple), var(--gold), transparent);
+}
+.header-top { display:flex; align-items:center; gap:20px; margin-bottom:14px; }
+.logo-ring {
+  width:56px; height:56px; flex-shrink:0; border-radius:50%;
+  background:linear-gradient(135deg,var(--bg3),var(--card2));
+  border:2px solid rgba(0,229,255,0.35);
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 0 16px rgba(0,229,255,0.2);
+}
+.logo-ring svg { width:30px; height:30px; }
+.hdr-title {
+  font-family:'Orbitron',sans-serif; font-size:1.6rem; font-weight:900;
+  background:linear-gradient(135deg,#fff 0%,var(--cyan) 70%);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  line-height:1; margin-bottom:5px;
+}
+.hdr-sub { font-size:0.88rem; color:var(--t2); font-weight:500; }
+.btn-back {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:9px 16px; border-radius:8px;
+  border:1px solid rgba(255,255,255,0.15); background:transparent;
+  color:var(--t2); font-family:'Rajdhani',sans-serif;
+  font-size:0.85rem; font-weight:700; letter-spacing:0.5px;
+  text-transform:uppercase; cursor:pointer; transition:all 0.2s;
+}
+.btn-back:hover { border-color:rgba(255,255,255,0.3); color:var(--t1); background:rgba(255,255,255,0.04); transform:translateY(-1px); }
+.btn-back svg { width:14px; height:14px; }
+
+/* ── PANEL BASE ── */
+.panel {
+  background: var(--card);
+  border:1px solid rgba(255,255,255,0.07);
+  border-radius:14px; padding:22px 24px;
+  margin-bottom:20px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+  position:relative; overflow:hidden;
+}
+.panel::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg, var(--cyan), var(--purple));
+  opacity:0.4;
+}
+
+/* ── FILTROS ── */
+.filtros-row {
+  display:grid;
+  grid-template-columns: 1fr 1fr auto auto;
+  gap:14px; align-items:end;
+  margin-bottom:14px;
+}
+.filtro-group { display:flex; flex-direction:column; gap:6px; }
+.filtro-label {
+  font-family:'Orbitron',sans-serif;
+  font-size:0.62rem; font-weight:700; letter-spacing:2px;
+  color:var(--t3); text-transform:uppercase;
+}
+.filtro-input {
+  padding:11px 14px;
+  background:rgba(0,229,255,0.04);
+  border:1px solid rgba(0,229,255,0.2);
+  border-radius:9px;
+  color:var(--t1);
+  font-family:'Rajdhani',sans-serif; font-size:0.95rem; font-weight:600;
+  transition:all 0.2s;
+  colorscheme: dark;
+}
+.filtro-input:focus {
+  outline:none;
+  border-color:rgba(0,229,255,0.5);
+  background:rgba(0,229,255,0.07);
+  box-shadow:0 0 12px rgba(0,229,255,0.1);
+}
+.filtro-input option { background:#111828; color:var(--t1); }
+textarea.filtro-input { resize:vertical; font-family:'Rajdhani',sans-serif; }
+
+/* ── BUTTONS ── */
+.btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  padding:11px 20px; border:none; border-radius:9px;
+  font-family:'Rajdhani',sans-serif; font-size:0.88rem; font-weight:800;
+  letter-spacing:0.8px; text-transform:uppercase; cursor:pointer; transition:all 0.22s;
+  white-space:nowrap;
+}
+.btn:hover { transform:translateY(-2px); }
+.btn-week {
+  background:rgba(168,85,247,0.12);
+  border:1px solid rgba(168,85,247,0.4);
+  color:var(--purple);
+}
+.btn-week:hover { background:rgba(168,85,247,0.2); box-shadow:0 0 16px rgba(168,85,247,0.25); }
+.btn-search {
+  background:linear-gradient(135deg, var(--gold2), var(--gold));
+  color:#0c1120; box-shadow:0 3px 12px rgba(251,191,36,0.3);
+}
+.btn-search:hover { box-shadow:0 6px 20px rgba(251,191,36,0.45); }
+.btn-justify {
+  width:100%;
+  background:linear-gradient(135deg, rgba(59,130,246,0.15), rgba(37,99,235,0.1));
+  border:1px solid rgba(59,130,246,0.4);
+  color:var(--blue);
+}
+.btn-justify:hover { background:rgba(59,130,246,0.22); box-shadow:0 0 16px rgba(59,130,246,0.25); }
+.btn-confirm {
+  flex:1;
+  background:linear-gradient(135deg, var(--green), #059669);
+  color:#fff; box-shadow:0 3px 12px rgba(16,185,129,0.3);
+}
+.btn-confirm:hover { box-shadow:0 6px 20px rgba(16,185,129,0.45); }
+.btn-cancel {
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.12);
+  color:var(--t2);
+}
+.btn-cancel:hover { background:rgba(239,68,68,0.1); border-color:rgba(239,68,68,0.3); color:var(--red); }
+
+/* ── PANEL JUSTIFICACIÓN ── */
+.panel-justificacion { display:none; }
+.panel-justificacion .panel-title {
+  font-family:'Orbitron',sans-serif; font-size:0.75rem; font-weight:700;
+  letter-spacing:2px; color:var(--blue); text-transform:uppercase;
+  margin-bottom:16px;
+}
+.just-grid {
+  display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;
+  align-items:end; margin-bottom:14px;
+}
+.just-tip {
+  background:rgba(59,130,246,0.07);
+  border:1px solid rgba(59,130,246,0.2);
+  border-left:3px solid var(--blue);
+  border-radius:8px; padding:12px 14px;
+  font-size:0.83rem; color:var(--t2); line-height:1.5;
+  margin-top:14px;
+}
+.just-tip strong { color:var(--t1); }
+.just-actions { display:flex; gap:10px; }
+
+/* ── LEYENDA ── */
+.leyenda {
+  display:flex; gap:12px; justify-content:center;
+  flex-wrap:wrap; padding:16px 20px;
+  background:rgba(0,0,0,0.2);
+  border:1px solid rgba(255,255,255,0.05);
+  border-radius:12px; margin-bottom:20px;
+}
+.ley-item { display:flex; align-items:center; gap:8px; font-size:0.9rem; font-weight:600; color:var(--t2); }
+.ley-dot {
+  width:30px; height:30px; border-radius:8px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.9rem; font-weight:900;
+}
+.ley-dot.presente  { background:rgba(16,185,129,0.15); border:1px solid #10b981; color:#10b981; }
+.ley-dot.ausente   { background:rgba(239,68,68,0.15);  border:1px solid #ef4444; color:#ef4444; }
+.ley-dot.retardo   { background:rgba(251,191,36,0.15); border:1px solid #fbbf24; color:#fbbf24; }
+.ley-dot.justificado { background:rgba(59,130,246,0.15); border:1px solid #3b82f6; color:#3b82f6; }
+.ley-dot.sin-reg   { background:rgba(107,114,128,0.1); border:1px dashed rgba(107,114,128,0.35); color:var(--t3); }
+
+/* ── TABLA ── */
+.tabla-wrap {
+  overflow-x:auto;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,0.07);
+  background:var(--card);
+  box-shadow:0 4px 24px rgba(0,0,0,0.3);
+}
+.tabla-asistencias {
+  width:100%; border-collapse:separate; border-spacing:0;
+  min-width:700px;
+}
+
+/* THEAD */
+.tabla-asistencias thead {
+  position:sticky; top:0; z-index:10;
+}
+.tabla-asistencias th {
+  padding:14px 12px; text-align:center;
+  font-family:'Orbitron',sans-serif; font-size:0.6rem; font-weight:700;
+  letter-spacing:1.5px; color:var(--t2); text-transform:uppercase;
+  background: linear-gradient(180deg, rgba(15,22,40,0.99) 0%, rgba(12,17,32,0.99) 100%);
+  border-bottom:1px solid rgba(0,229,255,0.12);
+  white-space:nowrap;
+}
+.tabla-asistencias th:first-child {
+  text-align:left;
+  position:sticky; left:0; z-index:11;
+  background:rgba(12,17,32,0.99);
+  min-width:200px; padding-left:18px;
+  border-right:1px solid rgba(0,229,255,0.1);
+  color:var(--cyan); opacity:0.9;
+}
+.th-fecha { line-height:1.4; }
+.th-fecha .dia-nombre { color:var(--t3); font-size:0.55rem; }
+.th-fecha .dia-num { color:var(--t1); font-size:0.65rem; }
+
+/* TBODY */
+.tabla-asistencias td {
+  padding:10px 8px; text-align:center;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  transition:background 0.15s;
+}
+.tabla-asistencias td:first-child {
+  text-align:left;
+  position:sticky; left:0; z-index:5;
+  background:var(--card);
+  border-right:1px solid rgba(0,229,255,0.08);
+  padding-left:14px; padding-right:14px;
+}
+.tabla-asistencias tbody tr:hover td { background:rgba(0,229,255,0.02); }
+.tabla-asistencias tbody tr:hover td:first-child { background:rgba(0,229,255,0.04); }
+
+/* alerta de muchas faltas */
+.alerta-faltas td:first-child { border-left:3px solid rgba(239,68,68,0.6); }
+.alerta-faltas { background:rgba(239,68,68,0.02); }
+
+/* celda nombre */
+.alumno-name-cell {
+  display:flex; align-items:center; gap:10px; min-width:180px;
+}
+.num-badge-sm {
+  width:30px; height:30px; flex-shrink:0; border-radius:50%;
+  background:linear-gradient(135deg,rgba(251,191,36,0.12),rgba(245,158,11,0.06));
+  border:1px solid rgba(251,191,36,0.4);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Orbitron',sans-serif; font-size:0.65rem; font-weight:900;
+  color:var(--gold);
+}
+.alumno-nombre-text {
+  font-size:0.88rem; font-weight:600; color:var(--t1);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+
+/* CELDAS DE ASISTENCIA */
+.celda-asistencia {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:36px; height:36px; border-radius:8px;
+  font-size:0.9rem; font-weight:900; cursor:pointer;
+  transition:all 0.18s; position:relative;
+  font-family:'Rajdhani',sans-serif;
+}
+.celda-asistencia:hover { transform:scale(1.2); z-index:5; }
+.celda-presente   { background:rgba(16,185,129,0.15); border:1.5px solid #10b981; color:#10b981; }
+.celda-ausente    { background:rgba(239,68,68,0.15);  border:1.5px solid #ef4444; color:#ef4444; }
+.celda-retardo    { background:rgba(251,191,36,0.15); border:1.5px solid #fbbf24; color:#fbbf24; }
+.celda-justificado { background:rgba(59,130,246,0.15); border:1.5px solid #3b82f6; color:#3b82f6; }
+.celda-sin-registro {
+  background:rgba(107,114,128,0.07);
+  border:1.5px dashed rgba(107,114,128,0.3); color:var(--t3);
+}
+.celda-ausente { cursor:pointer; }
+.celda-ausente:hover { box-shadow:0 0 10px rgba(239,68,68,0.4); }
+
+/* hora pequeña debajo de celda */
+.hora-label {
+  display:block; font-size:0.62rem; color:var(--t3);
+  margin-top:2px; font-family:'Rajdhani',sans-serif; font-weight:500;
+}
+
+/* COLUMNAS RESUMEN */
+.resumen-col {
+  background:rgba(0,0,0,0.2)!important;
+  border-left:1px solid rgba(255,255,255,0.05)!important;
+  font-family:'Orbitron',sans-serif; font-size:0.85rem; font-weight:700;
+}
+.th-resumen {
+  background:rgba(0,0,0,0.3)!important;
+  border-left:1px solid rgba(0,229,255,0.08)!important;
+}
+.resumen-presente { color:var(--green); }
+.resumen-ausente  { color:var(--red); }
+.resumen-retardo  { color:var(--gold); }
+.resumen-justificado { color:var(--blue); }
+
+/* ── LOADING / EMPTY ── */
+.loading-box {
+  display:flex; flex-direction:column; align-items:center;
+  justify-content:center; padding:60px; gap:16px; color:var(--t2);
+}
+.spinner {
+  width:48px; height:48px; border-radius:50%;
+  border:3px solid rgba(0,229,255,0.15);
+  border-top-color:var(--cyan);
+  animation:spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+.empty-box {
+  text-align:center; padding:60px; color:var(--t3);
+}
+.empty-icon { font-size:3rem; margin-bottom:12px; opacity:0.4; }
+.empty-title { font-family:'Orbitron',sans-serif; font-size:0.85rem; letter-spacing:2px; color:var(--t3); margin-bottom:8px; }
+.empty-sub { font-size:0.88rem; }
+
+/* ── TOOLTIP ── */
+.tooltip {
+  position:fixed; z-index:1000; pointer-events:none;
+  background:rgba(10,15,30,0.97);
+  border:1px solid rgba(0,229,255,0.2);
+  border-radius:8px; padding:8px 12px;
+  font-size:0.82rem; font-family:'Rajdhani',sans-serif;
+  color:var(--t1); font-weight:600; line-height:1.5;
+  white-space:pre-line;
+  opacity:0; transition:opacity 0.15s;
+  box-shadow:0 4px 20px rgba(0,0,0,0.4);
+}
+.tooltip.show { opacity:1; }
+
+/* ── TWEAKS ── */
+#tweaks-panel {
+  position:fixed; bottom:24px; right:24px; z-index:500;
+  background:rgba(10,15,30,0.97);
+  border:1px solid rgba(168,85,247,0.25);
+  border-radius:12px; padding:18px 20px; min-width:200px;
+  box-shadow:0 0 30px rgba(168,85,247,0.2);
+  display:none;
+}
+#tweaks-panel h4 {
+  font-family:'Orbitron',sans-serif; font-size:0.62rem;
+  letter-spacing:3px; color:var(--purple); margin-bottom:14px; text-transform:uppercase;
+}
+.twk-row { margin-bottom:10px; }
+.twk-lbl { font-size:0.78rem; color:var(--t2); margin-bottom:5px; font-weight:600; }
+.twk-btns { display:flex; gap:5px; }
+.twk-btn {
+  padding:5px 11px; border-radius:6px; font-size:0.75rem; font-weight:700;
+  border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.05);
+  color:var(--t2); cursor:pointer; transition:all 0.2s; font-family:'Rajdhani',sans-serif;
+}
+.twk-btn.active { background:rgba(0,229,255,0.12); border-color:var(--cyan); color:var(--cyan); }
+
+/* ── NOTIFICATION ── */
+.notif {
+  position:fixed; top:20px; right:20px; z-index:9999;
+  padding:14px 22px; border-radius:10px; font-weight:700;
+  font-family:'Rajdhani',sans-serif; font-size:0.95rem; letter-spacing:0.3px;
+  animation:slideNotif 0.3s cubic-bezier(0.2,0.8,0.2,1);
+  box-shadow:0 8px 24px rgba(0,0,0,0.4);
+  border:1px solid rgba(255,255,255,0.1);
+}
+@keyframes slideNotif {
+  from { transform:translateX(120%); opacity:0; }
+  to   { transform:translateX(0);    opacity:1; }
+}
+.notif.success { background:linear-gradient(135deg,var(--green),#059669); color:#fff; }
+.notif.error   { background:linear-gradient(135deg,var(--red),#dc2626);   color:#fff; }
+.notif.info    { background:linear-gradient(135deg,var(--blue),#2563eb);  color:#fff; }
+
+@media (max-width:768px) {
+  .filtros-row { grid-template-columns:1fr 1fr; }
+  .just-grid { grid-template-columns:1fr; }
+  .wrap { padding:14px; }
+  .header { padding:20px 16px; }
+}
+</style>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-top">
+      <div class="logo-ring">
+        <svg viewBox="0 0 32 32" fill="none">
+          <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" stroke="rgba(0,229,255,0.5)" stroke-width="1.2" fill="rgba(0,229,255,0.04)"/>
+          <text x="16" y="20" text-anchor="middle" font-family="Orbitron" font-size="9" font-weight="900" fill="#00e5ff">CA</text>
+        </svg>
+      </div>
+      <div>
+        <div class="hdr-title" id="titulo-principal">Tabla de Asistencias</div>
+        <div class="hdr-sub" id="subtitulo">Consulta el historial de asistencias del grupo</div>
+      </div>
+    </div>
+    <button class="btn-back" onclick="volverDashboard()">
+      <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 2L4 7l5 5"/></svg>
+      Volver
+    </button>
+  </header>
+
+  <!-- FILTROS -->
+  <div class="panel">
+    <div class="filtros-row">
+      <div class="filtro-group">
+        <label class="filtro-label">Fecha Inicio</label>
+        <input type="date" id="filtro-fecha-inicio" class="filtro-input">
+      </div>
+      <div class="filtro-group">
+        <label class="filtro-label">Fecha Fin</label>
+        <input type="date" id="filtro-fecha-fin" class="filtro-input">
+      </div>
+      <button class="btn btn-week" onclick="cargarUltimaSemana()">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="1" y="2" width="12" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M1 5.5h12M4.5 1v2M9.5 1v2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+        Última Semana
+      </button>
+      <button class="btn btn-search" onclick="cargarTabla()">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="4"/><path d="M10 10l2.5 2.5" stroke-linecap="round"/></svg>
+        Buscar
+      </button>
+    </div>
+    <button class="btn btn-justify" onclick="mostrarPanelJustificacion()">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 2h10v10H2z" fill="none" stroke="currentColor" stroke-width="1"/><path d="M5 7l2 2 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>
+      Justificar Faltas
+    </button>
+  </div>
+
+  <!-- PANEL JUSTIFICACIÓN -->
+  <div class="panel panel-justificacion" id="panel-justificacion">
+    <div class="panel-title">Justificar Faltas Retroactivamente</div>
+    <div class="just-grid">
+      <div class="filtro-group">
+        <label class="filtro-label">Alumno</label>
+        <select id="select-alumno-justificar" class="filtro-input">
+          <option value="">Selecciona un alumno...</option>
+        </select>
+      </div>
+      <div class="filtro-group">
+        <label class="filtro-label">Fecha Inicio</label>
+        <input type="date" id="justificar-fecha-inicio" class="filtro-input">
+      </div>
+      <div class="filtro-group">
+        <label class="filtro-label">Fecha Fin</label>
+        <input type="date" id="justificar-fecha-fin" class="filtro-input">
+      </div>
+    </div>
+    <div class="filtro-group" style="margin-bottom:14px;">
+      <label class="filtro-label">Motivo del Justificante</label>
+      <textarea id="motivo-justificante" class="filtro-input" rows="2"
+        placeholder="Ej: Cita médica, Enfermedad, Asunto familiar..."></textarea>
+    </div>
+    <div class="just-actions">
+      <button class="btn btn-confirm" onclick="justificarFaltasAlumno()">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7l3.5 3.5L12 3"/></svg>
+        Justificar Faltas en Periodo
+      </button>
+      <button class="btn btn-cancel" onclick="ocultarPanelJustificacion()">
+        Cancelar
+      </button>
+    </div>
+    <div class="just-tip">
+      <strong>Tip:</strong> Selecciona un alumno y un rango de fechas. Todas las <strong>faltas sin justificar</strong> en ese periodo se cambiarán a <strong>justificadas</strong>. También puedes hacer click directamente en cualquier celda de falta (✗) en la tabla para justificarla individualmente.
+    </div>
+  </div>
+
+  <!-- LEYENDA -->
+  <div class="leyenda">
+    <div class="ley-item"><span class="ley-dot presente">✓</span> Presente</div>
+    <div class="ley-item"><span class="ley-dot ausente">✗</span> Ausente</div>
+    <div class="ley-item"><span class="ley-dot retardo">◎</span> Retardo</div>
+    <div class="ley-item"><span class="ley-dot justificado">✦</span> Justificada</div>
+    <div class="ley-item"><span class="ley-dot sin-reg">—</span> Sin registro</div>
+  </div>
+
+  <!-- TABLA -->
+  <div class="tabla-wrap">
+    <div id="loading" class="loading-box">
+      <div class="spinner"></div>
+      <span style="font-family:'Orbitron',sans-serif;font-size:0.7rem;letter-spacing:2px;color:var(--t3)">CARGANDO ASISTENCIAS</span>
+    </div>
+    <div id="tabla-container" style="display:none;">
+      <table class="tabla-asistencias" id="tabla-asistencias">
+        <thead>
+          <tr id="tabla-header">
+            <th>Alumno</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-body"></tbody>
+      </table>
+    </div>
+    <div id="empty-state" class="empty-box" style="display:none;">
+      <div class="empty-icon">📭</div>
+      <div class="empty-title">Sin registros</div>
+      <div class="empty-sub" style="color:var(--t3)">Intenta seleccionar un rango de fechas diferente</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- TOOLTIP -->
+<div id="tooltip" class="tooltip"></div>
+
+<!-- TWEAKS -->
+<div id="tweaks-panel">
+  <h4>Tweaks</h4>
+  <div class="twk-row">
+    <div class="twk-lbl">Tamaño celda</div>
+    <div class="twk-btns">
+      <button class="twk-btn" onclick="setCellSize('28px')">Compact</button>
+      <button class="twk-btn active" onclick="setCellSize('36px')">Normal</button>
+      <button class="twk-btn" onclick="setCellSize('44px')">Large</button>
+    </div>
+  </div>
+  <div class="twk-row">
+    <div class="twk-lbl">Filas alternadas</div>
+    <div class="twk-btns">
+      <button class="twk-btn active" id="twk-stripe-on" onclick="setStripe(true)">On</button>
+      <button class="twk-btn" id="twk-stripe-off" onclick="setStripe(false)">Off</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{"cellSize":"36px","stripe":true}/*EDITMODE-END*/;
+
+const API_URL = '/api';
+const urlParams = new URLSearchParams(window.location.search);
+const grupoId = urlParams.get('grupo');
+if (!grupoId) window.location.href = '/';
+
+let alumnosDelGrupo = [];
+
+// ── INICIALIZAR FECHAS ──
+function cargarUltimaSemana() {
+  const hoy = new Date();
+  const hace7 = new Date(); hace7.setDate(hoy.getDate() - 7);
+  document.getElementById('filtro-fecha-inicio').value = hace7.toISOString().split('T')[0];
+  document.getElementById('filtro-fecha-fin').value = hoy.toISOString().split('T')[0];
+  cargarTabla();
+}
+
+// ── CARGAR TABLA ──
+async function cargarTabla() {
+  const fi = document.getElementById('filtro-fecha-inicio').value;
+  const ff = document.getElementById('filtro-fecha-fin').value;
+  if (!fi || !ff) { mostrarNotificacion('Selecciona ambas fechas','error'); return; }
+
+  document.getElementById('loading').style.display = 'flex';
+  document.getElementById('tabla-container').style.display = 'none';
+  document.getElementById('empty-state').style.display = 'none';
+
+  try {
+    const params = new URLSearchParams({ fechaInicio:fi, fechaFin:ff });
+    const res = await fetch(`${API_URL}/asistencia/grupo/${grupoId}/tabla?${params}`);
+    const data = await res.json();
+    if (data.success) {
+      if (!data.fechas.length) document.getElementById('empty-state').style.display = 'block';
+      else mostrarTabla(data);
+    } else mostrarNotificacion(data.mensaje || 'Error al cargar','error');
+  } catch(e) {
+    mostrarNotificacion('Error de conexión','error');
+  } finally {
+    document.getElementById('loading').style.display = 'none';
+  }
+}
+
+// ── RENDER TABLA ──
+function mostrarTabla(data) {
+  const { fechas, data: alumnos } = data;
+  const header = document.getElementById('tabla-header');
+  header.innerHTML = '<th>Alumno</th>';
+
+  fechas.forEach(fecha => {
+    const d = new Date(fecha + 'T00:00:00');
+    const dia = d.toLocaleDateString('es-MX', { weekday:'short' });
+    const diaNum = d.getDate();
+    const mes = d.toLocaleDateString('es-MX', { month:'short' });
+    header.innerHTML += `
+      <th>
+        <div class="th-fecha">
+          <div class="dia-nombre">${dia.toUpperCase()}</div>
+          <div class="dia-num">${diaNum} ${mes.toUpperCase()}</div>
+        </div>
+      </th>`;
+  });
+
+  // resumen headers
+  ['✓','✗','◎','✦'].forEach((ic,i) => {
+    const colors = ['var(--green)','var(--red)','var(--gold)','var(--blue)'];
+    header.innerHTML += `<th class="th-resumen" style="color:${colors[i]}">${ic}</th>`;
+  });
+
+  const body = document.getElementById('tabla-body');
+  body.innerHTML = '';
+
+  alumnos.forEach((alumno, rowIdx) => {
+    const tr = document.createElement('tr');
+    if (alumno.resumen.ausente >= 3) tr.classList.add('alerta-faltas');
+    if (TWEAK_DEFAULTS.stripe && rowIdx % 2 === 0) tr.style.background = 'rgba(255,255,255,0.012)';
+
+    // NOMBRE
+    const tdNombre = document.createElement('td');
+    tdNombre.innerHTML = `
+      <div class="alumno-name-cell">
+        <div class="num-badge-sm">${alumno.numeroLista||'—'}</div>
+        <span class="alumno-nombre-text">${alumno.nombreCompleto}</span>
+      </div>`;
+    tr.appendChild(tdNombre);
+
+    // FECHAS
+    const iconos = { presente:'✓', ausente:'✗', retardo:'◎', justificado:'✦' };
+    fechas.forEach(fecha => {
+      const td = document.createElement('td');
+      const asList = alumno.asistencias[fecha];
+      if (asList && asList.length > 0) {
+        asList.forEach((asistencia) => {
+          const wrap = document.createElement('div');
+          wrap.style.display = 'inline-block'; wrap.style.margin = '2px';
+          const celda = document.createElement('span');
+          celda.className = `celda-asistencia celda-${asistencia.estado}`;
+          celda.textContent = iconos[asistencia.estado] || '?';
+          celda.dataset.asistenciaId = asistencia.id;
+
+          let tip = `${asistencia.estado.toUpperCase()} — ${asistencia.hora}`;
+          if (asistencia.observaciones) tip += `\n${asistencia.observaciones}`;
+          if (asistencia.estado === 'ausente') {
+            tip += '\n\nClick para justificar';
+            celda.addEventListener('click', () => justificarFaltaIndividual(asistencia.id, alumno.nombreCompleto, fecha));
+          }
+          celda.addEventListener('mouseenter', e => mostrarTooltip(e, tip));
+          celda.addEventListener('mouseleave', ocultarTooltip);
+          wrap.appendChild(celda);
+
+          if (asList.length > 1) {
+            const hl = document.createElement('small');
+            hl.className = 'hora-label'; hl.textContent = asistencia.hora;
+            wrap.appendChild(hl);
+          }
+          td.appendChild(wrap);
+        });
+      } else {
+        const celda = document.createElement('span');
+        celda.className = 'celda-asistencia celda-sin-registro';
+        celda.textContent = '—';
+        td.appendChild(celda);
+      }
+      tr.appendChild(td);
+    });
+
+    // RESUMEN
+    const resumenes = [
+      { key:'presente',   cls:'resumen-presente' },
+      { key:'ausente',    cls:'resumen-ausente'  },
+      { key:'retardo',    cls:'resumen-retardo'  },
+      { key:'justificado',cls:'resumen-justificado' },
+    ];
+    resumenes.forEach(r => {
+      const td = document.createElement('td');
+      td.className = `resumen-col ${r.cls}`;
+      td.textContent = alumno.resumen[r.key] ?? 0;
+      tr.appendChild(td);
+    });
+
+    body.appendChild(tr);
+  });
+
+  document.getElementById('tabla-container').style.display = 'block';
+}
+
+// ── ALUMNOS ──
+async function cargarAlumnos() {
+  try {
+    const res = await fetch(`${API_URL}/grupos/${grupoId}/alumnos`);
+    const data = await res.json();
+    if (data.success) {
+      alumnosDelGrupo = data.data;
+      const sel = document.getElementById('select-alumno-justificar');
+      sel.innerHTML = '<option value="">Selecciona un alumno...</option>';
+      alumnosDelGrupo.forEach(a => {
+        const o = document.createElement('option');
+        o.value = a._id; o.textContent = `${a.nombre} ${a.apellidos}`;
+        sel.appendChild(o);
+      });
+    }
+  } catch(e) { console.error(e); }
+}
+
+// ── PANEL JUSTIFICACIÓN ──
+function mostrarPanelJustificacion() {
+  const p = document.getElementById('panel-justificacion');
+  p.style.display = 'block';
+  const fi = document.getElementById('filtro-fecha-inicio').value;
+  const ff = document.getElementById('filtro-fecha-fin').value;
+  if (fi) document.getElementById('justificar-fecha-inicio').value = fi;
+  if (ff) document.getElementById('justificar-fecha-fin').value = ff;
+}
+function ocultarPanelJustificacion() {
+  document.getElementById('panel-justificacion').style.display = 'none';
+  ['select-alumno-justificar','justificar-fecha-inicio','justificar-fecha-fin','motivo-justificante']
+    .forEach(id => { document.getElementById(id).value = ''; });
+}
+
+async function justificarFaltasAlumno() {
+  const alumnoId = document.getElementById('select-alumno-justificar').value;
+  const fi = document.getElementById('justificar-fecha-inicio').value;
+  const ff = document.getElementById('justificar-fecha-fin').value;
+  const motivo = document.getElementById('motivo-justificante').value;
+  if (!alumnoId) { mostrarNotificacion('Selecciona un alumno','error'); return; }
+  if (!fi || !ff) { mostrarNotificacion('Selecciona ambas fechas','error'); return; }
+  if (!motivo.trim()) { mostrarNotificacion('Escribe el motivo del justificante','error'); return; }
+  const alumno = alumnosDelGrupo.find(a => a._id === alumnoId);
+  const nombre = alumno ? `${alumno.nombre} ${alumno.apellidos}` : 'este alumno';
+  if (!confirm(`¿Justificar TODAS las faltas de ${nombre} entre ${fi} y ${ff}?`)) return;
+  try {
+    const res = await fetch(`${API_URL}/asistencia/alumno/${alumnoId}/justificar`, {
+      method:'PATCH', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ fechaInicio:fi, fechaFin:ff, motivo })
+    });
+    const data = await res.json();
+    if (data.success) { mostrarNotificacion(data.mensaje,'success'); ocultarPanelJustificacion(); cargarTabla(); }
+    else mostrarNotificacion(data.mensaje||'Error','error');
+  } catch(e) { mostrarNotificacion('Error de conexión','error'); }
+}
+
+async function justificarFaltaIndividual(id, nombre, fecha) {
+  const motivo = prompt(`Justificar falta de ${nombre} del ${fecha}\n\nMotivo:`);
+  if (motivo === null) return;
+  if (!motivo.trim()) { mostrarNotificacion('Escribe el motivo','error'); return; }
+  try {
+    const res = await fetch(`${API_URL}/asistencia/${id}/justificar-individual`, {
+      method:'PATCH', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ motivo: motivo.trim() })
+    });
+    const data = await res.json();
+    if (data.success) { mostrarNotificacion('Falta justificada','success'); cargarTabla(); }
+    else mostrarNotificacion(data.mensaje||'Error','error');
+  } catch(e) { mostrarNotificacion('Error de conexión','error'); }
+}
+
+// ── TOOLTIP ──
+function mostrarTooltip(e, texto) {
+  const t = document.getElementById('tooltip');
+  t.textContent = texto;
+  t.style.left = (e.clientX + 12) + 'px';
+  t.style.top  = (e.clientY + 12) + 'px';
+  t.classList.add('show');
+}
+function ocultarTooltip() {
+  document.getElementById('tooltip').classList.remove('show');
+}
+
+// ── VOLVER ──
+function volverDashboard() {
+  window.location.href = `/dashboard.html?grupo=${grupoId}`;
+}
+
+// ── NOTIFICACIONES ──
+function mostrarNotificacion(msg, tipo='info') {
+  const n = document.createElement('div');
+  n.className = `notif ${tipo}`; n.textContent = msg;
+  document.body.appendChild(n);
+  setTimeout(() => { n.style.opacity='0'; n.style.transition='opacity 0.3s'; setTimeout(()=>n.remove(),300); }, 3000);
+}
+
+// ── TWEAKS ──
+function setCellSize(sz) {
+  document.querySelectorAll('.celda-asistencia').forEach(el => { el.style.width=sz; el.style.height=sz; });
+  window.parent.postMessage({type:'__edit_mode_set_keys',edits:{cellSize:sz}},'*');
+}
+function setStripe(on) {
+  document.getElementById('twk-stripe-on').classList.toggle('active', on);
+  document.getElementById('twk-stripe-off').classList.toggle('active', !on);
+  window.parent.postMessage({type:'__edit_mode_set_keys',edits:{stripe:on}},'*');
+}
+
+window.addEventListener('message', e => {
+  if (e.data.type==='__activate_edit_mode')   document.getElementById('tweaks-panel').style.display='block';
+  if (e.data.type==='__deactivate_edit_mode') document.getElementById('tweaks-panel').style.display='none';
+});
+window.parent.postMessage({type:'__edit_mode_available'},'*');
+
+// ── INIT ──
+cargarAlumnos();
+cargarUltimaSemana();
+</script>
+</body>
+</html>
