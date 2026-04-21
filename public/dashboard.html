@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Control de Aula - Dashboard</title>
     <link rel="icon" type="image/svg+xml" href="/images/logo-escuela.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/styles.css">
     <style>
         /* ============================================
@@ -338,10 +340,10 @@
             bottom: 20px;
             right: 20px;
             width: 300px;
-            background: linear-gradient(135deg, rgba(31,41,55,0.97), rgba(17,24,39,0.97));
-            border: 2px solid var(--accent-purple);
-            border-radius: 16px;
-            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+            background: linear-gradient(135deg, rgba(10,15,30,0.97), rgba(12,17,32,0.97));
+            border: 1px solid var(--cyan, rgba(0,229,255,0.3));
+            border-radius: 14px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
             z-index: 1000;
             overflow: hidden;
             backdrop-filter: blur(10px);
@@ -363,11 +365,14 @@
             justify-content: space-between;
             align-items: center;
             padding: 12px 16px;
-            background: linear-gradient(135deg, var(--accent-purple), var(--accent-purple-dark));
-            color: white;
+            background: linear-gradient(135deg, rgba(0,229,255,0.15), rgba(0,180,204,0.1));
+            color: var(--cyan, #00e5ff);
+            font-family: 'Rajdhani', sans-serif;
             font-weight: 700;
             font-size: 0.9rem;
             cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
 
         .widget-salidas-body {
@@ -382,7 +387,8 @@
             gap: 8px;
             padding: 8px 10px;
             border-radius: 8px;
-            background: rgba(139, 92, 246, 0.1);
+            background: rgba(0,229,255,0.06);
+            border: 1px solid rgba(0,229,255,0.1);
             margin-bottom: 4px;
             font-size: 0.85rem;
             color: var(--text-primary);
@@ -432,19 +438,23 @@
 
         .widget-salidas-footer {
             padding: 8px;
-            border-top: 1px solid rgba(139, 92, 246, 0.2);
+            border-top: 1px solid rgba(0,229,255,0.12);
         }
 
         .btn-nueva-salida {
             width: 100%;
             padding: 8px;
-            background: linear-gradient(135deg, var(--accent-purple), var(--accent-purple-dark));
-            color: white;
-            border: none;
+            background: linear-gradient(135deg, rgba(0,229,255,0.15), rgba(0,180,204,0.1));
+            border: 1px solid rgba(0,229,255,0.3);
+            color: var(--cyan, #00e5ff);
             border-radius: 8px;
             cursor: pointer;
+            font-family: 'Rajdhani', sans-serif;
             font-weight: 700;
             font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
         }
 
         .btn-nueva-salida:hover {
@@ -522,8 +532,8 @@
         /* Header */
         .timeline-header {
             padding: 28px 28px 20px;
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(139, 92, 246, 0.1) 100%);
-            border-bottom: 1px solid rgba(139, 92, 246, 0.25);
+            background: linear-gradient(135deg, rgba(0,229,255,0.08) 0%, rgba(168,85,247,0.06) 100%);
+            border-bottom: 1px solid rgba(0,229,255,0.15);
         }
         .timeline-header h3 {
             margin: 0 0 16px 0;
@@ -673,8 +683,8 @@
         /* Content card */
         .timeline-content {
             flex: 1;
-            background: linear-gradient(145deg, rgba(31, 41, 55, 0.8), rgba(17, 24, 39, 0.9));
-            border: 1px solid rgba(75, 85, 99, 0.4);
+            background: rgba(12,17,32,0.8);
+            border: 1px solid rgba(255,255,255,0.06);
             border-radius: 12px;
             padding: 14px 16px;
             transition: all 0.3s ease;
@@ -682,8 +692,8 @@
         }
         .timeline-node:hover .timeline-content {
             transform: translateX(4px);
-            border-color: rgba(139, 92, 246, 0.5);
-            box-shadow: 0 4px 20px rgba(139, 92, 246, 0.15);
+            border-color: rgba(0,229,255,0.3);
+            box-shadow: 0 4px 20px rgba(0,229,255,0.1);
         }
 
         .timeline-content-header {
@@ -833,54 +843,63 @@
 
     <div class="container">
         <div class="header">
-            <h1 id="grupo-nombre">
-                <img src="/images/logo-escuela.svg" alt="Logo Escuela" class="logo-escuela">
-                Cargando...
-            </h1>
-            <p id="grupo-info">Información del grupo</p>
-            <!-- 💾 Indicador de auto-guardado -->
-            <div id="indicador-guardado" style="display: none; position: fixed; top: 20px; right: 20px; background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 12px 20px; border-radius: 12px; font-weight: 600; font-size: 0.9rem; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4); z-index: 9999; animation: fadeIn 0.3s ease;">
-                💾 Guardando asistencias...
+            <div class="header-top">
+                <div class="logo-ring">
+                    <svg viewBox="0 0 32 32" fill="none">
+                        <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" stroke="rgba(0,229,255,0.5)" stroke-width="1.2" fill="rgba(0,229,255,0.04)"/>
+                        <text x="16" y="20" text-anchor="middle" font-family="Orbitron" font-size="9" font-weight="900" fill="#00e5ff">CA</text>
+                    </svg>
+                </div>
+                <div class="hdr-title-block">
+                    <div class="hdr-grade" id="grupo-nombre">Cargando...</div>
+                    <div class="hdr-meta" id="grupo-info">
+                        <span>Información del grupo</span>
+                    </div>
+                </div>
             </div>
-            <div style="display: flex; gap: 15px; margin-top: 15px; flex-wrap: wrap; align-items: center;">
-                <button class="back-button" onclick="window.location.href='/'">← Volver a grupos</button>
-                <button id="btn-iniciar-clase" class="back-button" onclick="tomarLista()" style="background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark)); color: #1f2937; border-color: var(--accent-gold);">
-                    📋 Tomar Lista
+            <!-- Indicador de auto-guardado -->
+            <div id="indicador-guardado" style="display: none; position: fixed; top: 20px; right: 20px; background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 12px 20px; border-radius: 12px; font-weight: 600; font-size: 0.9rem; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4); z-index: 9999; animation: fadeIn 0.3s ease;">
+                Guardando asistencias...
+            </div>
+            <div class="header-nav">
+                <button class="nav-btn back" onclick="window.location.href='/'">
+                    <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 2L4 7l5 5"/></svg>
+                    Volver a grupos
                 </button>
-                <button class="back-button" onclick="verTablaAsistencias()" style="background: linear-gradient(135deg, #10b981, #059669); color: white; border-color: #10b981;">
-                    📅 Tabla Asistencias
+                <button class="nav-btn start" id="btn-iniciar-clase" onclick="tomarLista()">
+                    <svg viewBox="0 0 14 14" fill="currentColor"><path d="M3 2l9 5-9 5V2z"/></svg>
+                    Tomar Lista
                 </button>
-                <button class="back-button" onclick="verRanking()" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border-color: #f59e0b;">
-                    🏆 Ranking
+                <button class="nav-btn tbl" onclick="verTablaAsistencias()">
+                    <svg viewBox="0 0 14 14" fill="currentColor"><rect x="1" y="1" width="12" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1"/><path d="M1 5h12M5 5v8" stroke="currentColor" stroke-width="1"/></svg>
+                    Tabla Asistencias
                 </button>
-                <button class="back-button" onclick="verHistorial()" style="background: linear-gradient(135deg, #06b6d4, #0891b2); color: white; border-color: #06b6d4;">
-                    📊 Ver Historial
+                <button class="nav-btn rank" onclick="verRanking()">
+                    <svg viewBox="0 0 14 14" fill="currentColor"><path d="M7 1l1.5 4h4l-3.2 2.5 1.2 4L7 9.2l-3.5 2.3 1.2-4L1.5 5h4z"/></svg>
+                    Ranking
                 </button>
-                <button class="back-button" onclick="verActividades()" style="background: linear-gradient(135deg, #ec4899, #db2777); color: white; border-color: #ec4899;">
-                    📝 Actividades
+                <button class="nav-btn hist" onclick="verHistorial()">
+                    <svg viewBox="0 0 14 14" fill="currentColor"><rect x="1" y="1" width="12" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1"/><path d="M4 5h6M4 8h4" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+                    Ver Historial
                 </button>
-                <button class="back-button" onclick="abrirImportarPlickers()" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: white; border-color: #8b5cf6;">
-                    📂 Importar Plickers
+                <button class="nav-btn act" onclick="verActividades()">
+                    <svg viewBox="0 0 14 14" fill="currentColor"><path d="M2 2h10v10H2z" fill="none" stroke="currentColor" stroke-width="1"/><path d="M5 6l2 2 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                    Actividades
                 </button>
-                <button class="back-button" onclick="gestionarAlumnos()" style="background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; border-color: #3b82f6;">
-                    👥 Gestionar Alumnos
+                <button class="nav-btn plic" onclick="abrirImportarPlickers()">
+                    <svg viewBox="0 0 14 14" fill="currentColor"><path d="M7 1l1.5 4h4l-3.2 2.5 1.2 4L7 9.2l-3.5 2.3 1.2-4L1.5 5h4z" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+                    Importar Plickers
                 </button>
-                <!-- Botón de cambio de vista -->
-                <div style="margin-left: auto; display: flex; gap: 5px; background: var(--card-bg); padding: 5px; border-radius: 12px; border: 2px solid var(--card-border);">
-                    <button id="btn-view-grid" class="view-toggle-btn active" onclick="cambiarVista('grid')" title="Vista de Cuadrícula">
-                        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
-                            <rect x="2" y="2" width="7" height="7" rx="1"/>
-                            <rect x="11" y="2" width="7" height="7" rx="1"/>
-                            <rect x="2" y="11" width="7" height="7" rx="1"/>
-                            <rect x="11" y="11" width="7" height="7" rx="1"/>
-                        </svg>
+                <button class="nav-btn alum" onclick="gestionarAlumnos()">
+                    <svg viewBox="0 0 14 14" fill="currentColor"><circle cx="7" cy="5" r="3" fill="none" stroke="currentColor" stroke-width="1"/><path d="M1 13c0-3.3 2.7-6 6-6s6 2.7 6 6" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+                    Gestionar Alumnos
+                </button>
+                <div class="view-toggle">
+                    <button class="vt-btn active" id="btn-view-grid" onclick="cambiarVista('grid')" title="Vista de Cuadrícula">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
                     </button>
-                    <button id="btn-view-list" class="view-toggle-btn" onclick="cambiarVista('list')" title="Vista de Lista Compacta">
-                        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
-                            <rect x="2" y="3" width="16" height="2" rx="1"/>
-                            <rect x="2" y="9" width="16" height="2" rx="1"/>
-                            <rect x="2" y="15" width="16" height="2" rx="1"/>
-                        </svg>
+                    <button class="vt-btn" id="btn-view-list" onclick="cambiarVista('list')" title="Vista de Lista Compacta">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="2" width="14" height="2" rx="1"/><rect x="1" y="7" width="14" height="2" rx="1"/><rect x="1" y="12" width="14" height="2" rx="1"/></svg>
                     </button>
                 </div>
             </div>
@@ -1160,18 +1179,18 @@
 
             if (claseActiva && claseActiva.activa) {
                 // Cambiar a "Finalizar Clase"
-                btnTomarLista.textContent = '🏁 Finalizar Clase';
+                btnTomarLista.textContent = 'Finalizar Clase';
                 btnTomarLista.onclick = finalizarClase;
-                btnTomarLista.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
-                btnTomarLista.style.borderColor = '#ef4444';
-                btnTomarLista.style.color = 'white';
+                btnTomarLista.style.background = 'rgba(239,68,68,0.15)';
+                btnTomarLista.style.borderColor = 'rgba(239,68,68,0.5)';
+                btnTomarLista.style.color = '#ef4444';
             } else {
-                // Cambiar a "Iniciar Clase"
-                btnTomarLista.textContent = '🎓 Iniciar Clase';
+                // Cambiar a "Tomar Lista"
+                btnTomarLista.textContent = 'Tomar Lista';
                 btnTomarLista.onclick = tomarLista;
-                btnTomarLista.style.background = 'linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark))';
-                btnTomarLista.style.borderColor = 'var(--accent-gold)';
-                btnTomarLista.style.color = '#1f2937';
+                btnTomarLista.style.background = '';
+                btnTomarLista.style.borderColor = '';
+                btnTomarLista.style.color = '';
             }
         }
 
@@ -1207,13 +1226,12 @@
 
         // Mostrar información del grupo en el header
         function mostrarInfoGrupo(grupo) {
-            const logoHTML = '<img src="/images/logo-escuela.svg" alt="Logo Escuela" class="logo-escuela">';
             // Personalizar el nombre del nivel para Secundaria
             const nivelTexto = grupo.nivel === 'Secundaria' ? 'Secundaria técnica #50' : grupo.nivel;
             const materia = grupo.materia || 'General';
-            document.getElementById('grupo-nombre').innerHTML = `${logoHTML}${grupo.grado}°${grupo.grupo} - ${materia}`;
+            document.getElementById('grupo-nombre').textContent = `${grupo.grado}°${grupo.grupo} — ${materia}`;
             const sesiones = grupo.sesionesImpartidas || 0;
-            document.getElementById('grupo-info').textContent = `${nivelTexto} | Ciclo ${grupo.cicloEscolar} | 📊 Clases: ${sesiones}`;
+            document.getElementById('grupo-info').innerHTML = `<span>${nivelTexto}</span><span class="hdr-meta-sep">|</span><span>Ciclo ${grupo.cicloEscolar}</span><span class="hdr-meta-sep">|</span><span class="hdr-meta-highlight">Clases: ${sesiones}</span>`;
         }
 
         // Mostrar alumnos en el grid
