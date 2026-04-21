@@ -3,26 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Control de Aula - Seleccionar Grupo</title>
+    <title>Control de Aula — Seleccionar Grupo</title>
     <link rel="icon" type="image/svg+xml" href="/images/logo-escuela.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
     <div class="container">
-        <div class="header" style="position: relative;">
-            <h1>
-                <img src="/images/logo-escuela.svg" alt="Logo Escuela" class="logo-escuela">
-                🎓 Control de Aula
-            </h1>
-            <p>Selecciona un grupo para comenzar</p>
-            <div style="position: absolute; top: 20px; right: 20px; display: flex; gap: 10px;">
-                <button onclick="window.location.href='/admin-grupos.html'" class="btn-backup" style="background: linear-gradient(135deg, var(--accent-gold), var(--accent-gold-dark)); color: #1f2937; padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; box-shadow: 0 4px 6px rgba(245, 158, 11, 0.3); transition: all 0.3s ease;">
-                    ⚙️ Administrar Grupos
-                </button>
-                <button onclick="exportarPuntos()" class="btn-backup" style="background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3); transition: all 0.3s ease;">
-                    💾 Respaldar Puntos XP/HP
-                </button>
+        <!-- HEADER -->
+        <header class="header">
+            <div class="header-inner">
+                <div class="logo-hex">
+                    <svg viewBox="0 0 40 40" fill="none">
+                        <polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" stroke="rgba(0,229,255,0.6)" stroke-width="1.5" fill="rgba(0,229,255,0.05)"/>
+                        <text x="20" y="24" text-anchor="middle" font-family="Orbitron" font-size="11" font-weight="900" fill="#00e5ff">CA</text>
+                    </svg>
+                </div>
+                <div class="header-text">
+                    <div class="header-tag">Sistema de Gestión Escolar</div>
+                    <h1 class="header-title">Control de Aula</h1>
+                    <p class="header-sub">Selecciona un grupo para comenzar la sesión</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-hdr gold" onclick="window.location.href='/admin-grupos.html'">
+                        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a2 2 0 012 2v.5h3.5a.5.5 0 010 1H13v9a1 1 0 01-1 1H4a1 1 0 01-1-1v-9h-.5a.5.5 0 010-1H6V3a2 2 0 012-2zm0 1a1 1 0 00-1 1v.5h2V3a1 1 0 00-1-1zM5 6v7h1V6H5zm2 0v7h2V6H7zm3 0v7h1V6h-1z"/></svg>
+                        Administrar Grupos
+                    </button>
+                    <button class="btn-hdr green" onclick="exportarPuntos()">
+                        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 1a1 1 0 000 2h11.5a.5.5 0 000-1H2zm0 3a1 1 0 000 2h11.5a.5.5 0 000-1H2zm0 3a1 1 0 000 2H6.5a.5.5 0 000-1H2zm0 3a1 1 0 000 2h6.5a.5.5 0 000-1H2zm8.5.5a.5.5 0 011 0v2.793l.646-.647a.5.5 0 01.708.708l-1.5 1.5a.5.5 0 01-.708 0l-1.5-1.5a.5.5 0 01.708-.708l.646.647V10.5z"/></svg>
+                        Respaldar XP/HP
+                    </button>
+                </div>
             </div>
+        </header>
+
+        <!-- SECTION DIVIDER -->
+        <div class="section-hdr">
+            <div class="section-hdr-title">Grupos Activos</div>
+            <div class="section-hdr-line"></div>
+            <div class="section-hdr-title" id="grupo-count" style="color:var(--cyan);opacity:0.6;">— grupos</div>
         </div>
 
         <div id="loading" class="loading">
@@ -68,20 +88,38 @@
             loading.style.display = 'none';
             container.style.display = 'grid';
 
+            // Actualizar contador
+            document.getElementById('grupo-count').textContent = grupos.length + ' grupos';
+
             container.innerHTML = grupos.map(grupo => {
-                // Personalizar el nombre del nivel para Secundaria
                 const nivelTexto = grupo.nivel === 'Secundaria' ? 'Secundaria técnica #50' : grupo.nivel;
                 const sesiones = grupo.sesionesImpartidas || 0;
                 const materia = grupo.materia || 'General';
                 return `
                 <div class="grupo-card" onclick="irADashboard('${grupo._id}')">
-                    <h3>${grupo.grado}°${grupo.grupo}</h3>
-                    <div class="info" style="font-size: 1.3em; font-weight: 600; color: var(--accent-gold); margin: 10px 0;">
-                        📚 ${materia}
+                    <div class="corner"></div>
+                    <div class="grado-label">${grupo.grado}°${grupo.grupo}</div>
+                    <div class="materia-row">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M7 1L1 4v1l6 3 6-3V4L7 1zM2 7.5v3l5 2.5 5-2.5v-3L7 10 2 7.5z"/></svg>
+                        ${materia}
                     </div>
-                    <div class="info">📅 Ciclo: ${grupo.cicloEscolar}</div>
-                    <div class="info">📊 Clases: ${sesiones}</div>
-                    <span class="nivel">${nivelTexto}</span>
+                    <div class="info-rows">
+                        <div class="info-row">
+                            <svg viewBox="0 0 14 14" fill="currentColor"><rect x="1" y="2" width="12" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 1v2M9 1v2M1 6h12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                            Ciclo: ${grupo.cicloEscolar}
+                        </div>
+                        <div class="info-row">
+                            <svg viewBox="0 0 14 14" fill="currentColor"><rect x="1" y="2" width="12" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 9h6M4 6h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+                            Clases impartidas: <strong style="color:var(--t1)">${sesiones}</strong>
+                        </div>
+                    </div>
+                    <div class="nivel-badge">
+                        <svg viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" stroke-width="1"/><path d="M6 3v3l2 1.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+                        ${nivelTexto}
+                    </div>
+                    <div class="card-arrow">
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round"><path d="M2 6h8M6 2l4 4-4 4"/></svg>
+                    </div>
                 </div>
                 `;
             }).join('');
@@ -106,9 +144,8 @@
 
         // Exportar/Respaldar puntos XP/HP
         function exportarPuntos() {
-            // Mostrar confirmación
             const confirmacion = confirm(
-                '💾 RESPALDO DE PUNTOS XP/HP\n\n' +
+                'RESPALDO DE PUNTOS XP/HP\n\n' +
                 'Se descargará un archivo CSV con todos los puntos de tus alumnos.\n\n' +
                 '¡Guárdalo en un lugar seguro para poder restaurar en caso necesario!\n\n' +
                 '¿Continuar?'
@@ -116,15 +153,12 @@
 
             if (!confirmacion) return;
 
-            // Descargar el archivo
             window.location.href = `${API_URL}/backup/exportar-puntos`;
 
-            // Mostrar mensaje de éxito
             setTimeout(() => {
                 const notification = document.createElement('div');
                 notification.className = 'notification success';
-                notification.innerHTML = '✅ Backup descargado correctamente<br>💡 Guárdalo en un lugar seguro';
-                notification.style.cssText = 'background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 20px; border-radius: 12px; position: fixed; top: 20px; right: 20px; z-index: 10000; box-shadow: 0 8px 16px rgba(0,0,0,0.3); font-weight: 600; max-width: 300px; text-align: center;';
+                notification.textContent = 'Backup descargado correctamente';
                 document.body.appendChild(notification);
 
                 setTimeout(() => {
