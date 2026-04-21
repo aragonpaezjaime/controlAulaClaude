@@ -3,397 +3,368 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tabla de Asistencias - Control de Aula</title>
+    <title>Tabla de Asistencias — Control de Aula</title>
     <link rel="icon" type="image/svg+xml" href="/images/logo-escuela.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/styles.css">
     <style>
-        .filtros-container {
-            background: var(--card-bg);
-            border-radius: 20px;
-            padding: 25px;
-            margin-bottom: 30px;
-            border: 2px solid var(--card-border);
-            box-shadow: var(--shadow-card);
+        /* ── PANEL BASE ── */
+        .panel {
+            background: var(--card);
+            border: 1px solid rgba(255,255,255,0.07);
+            border-radius: 14px;
+            padding: 22px 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .panel::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, var(--cyan), var(--purple));
+            opacity: 0.4;
         }
 
+        /* ── FILTROS ── */
         .filtros-row {
             display: grid;
             grid-template-columns: 1fr 1fr auto auto;
-            gap: 15px;
+            gap: 14px;
             align-items: end;
+            margin-bottom: 14px;
         }
-
-        .filtro-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
+        .filtro-group { display: flex; flex-direction: column; gap: 6px; }
         .filtro-label {
-            font-weight: 700;
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.62rem; font-weight: 700; letter-spacing: 2px;
+            color: var(--t3); text-transform: uppercase;
         }
-
         .filtro-input {
-            padding: 12px 15px;
-            background: rgba(139, 92, 246, 0.1);
-            border: 2px solid var(--card-border);
-            border-radius: 12px;
-            color: var(--text-primary);
-            font-size: 0.95rem;
-            font-weight: 600;
-            transition: all 0.3s;
+            padding: 11px 14px;
+            background: rgba(0,229,255,0.04);
+            border: 1px solid rgba(0,229,255,0.2);
+            border-radius: 9px;
+            color: var(--t1);
+            font-family: 'Rajdhani', sans-serif; font-size: 0.95rem; font-weight: 600;
+            transition: all 0.2s;
+            color-scheme: dark;
         }
-
         .filtro-input:focus {
             outline: none;
-            border-color: var(--secondary-color);
-            background: rgba(139, 92, 246, 0.15);
+            border-color: rgba(0,229,255,0.5);
+            background: rgba(0,229,255,0.07);
+            box-shadow: 0 0 12px rgba(0,229,255,0.1);
         }
+        .filtro-input option { background: #111828; color: var(--t1); }
+        textarea.filtro-input { resize: vertical; font-family: 'Rajdhani', sans-serif; }
 
-        /* Opciones del select con fondo oscuro para mejor visibilidad */
-        .filtro-input option {
-            background: #1f2937;
-            color: #f3f4f6;
-            padding: 10px;
+        /* ── BUTTONS ── */
+        .btn-week {
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            padding: 11px 20px; border: none; border-radius: 9px;
+            font-family: 'Rajdhani', sans-serif; font-size: 0.88rem; font-weight: 800;
+            letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer; transition: all 0.22s;
+            white-space: nowrap;
+            background: rgba(168,85,247,0.12);
+            border: 1px solid rgba(168,85,247,0.4);
+            color: var(--purple);
         }
+        .btn-week:hover { background: rgba(168,85,247,0.2); box-shadow: 0 0 16px rgba(168,85,247,0.25); transform: translateY(-2px); }
 
-        .tabla-scroll-container {
-            background: var(--card-bg);
-            border-radius: 20px;
-            padding: 25px;
-            border: 2px solid var(--card-border);
-            box-shadow: var(--shadow-card);
-            overflow-x: auto;
+        .btn-search {
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            padding: 11px 20px; border: none; border-radius: 9px;
+            font-family: 'Rajdhani', sans-serif; font-size: 0.88rem; font-weight: 800;
+            letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer; transition: all 0.22s;
+            white-space: nowrap;
+            background: linear-gradient(135deg, var(--gold2), var(--gold));
+            color: #0c1120; box-shadow: 0 3px 12px rgba(251,191,36,0.3);
         }
+        .btn-search:hover { box-shadow: 0 6px 20px rgba(251,191,36,0.45); transform: translateY(-2px); }
 
-        .tabla-asistencias {
+        .btn-justify {
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            padding: 11px 20px; border: none; border-radius: 9px;
+            font-family: 'Rajdhani', sans-serif; font-size: 0.88rem; font-weight: 800;
+            letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer; transition: all 0.22s;
+            white-space: nowrap;
             width: 100%;
-            border-collapse: separate;
-            border-spacing: 0;
-            min-width: 800px;
+            background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(37,99,235,0.1));
+            border: 1px solid rgba(59,130,246,0.4);
+            color: var(--blue);
+        }
+        .btn-justify:hover { background: rgba(59,130,246,0.22); box-shadow: 0 0 16px rgba(59,130,246,0.25); transform: translateY(-2px); }
+
+        .btn-confirm {
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            padding: 11px 20px; border: none; border-radius: 9px;
+            font-family: 'Rajdhani', sans-serif; font-size: 0.88rem; font-weight: 800;
+            letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer; transition: all 0.22s;
+            white-space: nowrap;
+            flex: 1;
+            background: linear-gradient(135deg, var(--green), #059669);
+            color: #fff; box-shadow: 0 3px 12px rgba(16,185,129,0.3);
+        }
+        .btn-confirm:hover { box-shadow: 0 6px 20px rgba(16,185,129,0.45); transform: translateY(-2px); }
+
+        .btn-cancel {
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            padding: 11px 20px; border: none; border-radius: 9px;
+            font-family: 'Rajdhani', sans-serif; font-size: 0.88rem; font-weight: 800;
+            letter-spacing: 0.8px; text-transform: uppercase; cursor: pointer; transition: all 0.22s;
+            white-space: nowrap;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: var(--t2);
+        }
+        .btn-cancel:hover { background: rgba(239,68,68,0.1); border-color: rgba(239,68,68,0.3); color: var(--red); transform: translateY(-2px); }
+
+        /* ── PANEL JUSTIFICACIÓN ── */
+        .panel-justificacion { display: none; }
+        .panel-justificacion .panel-title {
+            font-family: 'Orbitron', sans-serif; font-size: 0.75rem; font-weight: 700;
+            letter-spacing: 2px; color: var(--blue); text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+        .just-grid {
+            display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px;
+            align-items: end; margin-bottom: 14px;
+        }
+        .just-tip {
+            background: rgba(59,130,246,0.07);
+            border: 1px solid rgba(59,130,246,0.2);
+            border-left: 3px solid var(--blue);
+            border-radius: 8px; padding: 12px 14px;
+            font-size: 0.83rem; color: var(--t2); line-height: 1.5;
+            margin-top: 14px;
+        }
+        .just-tip strong { color: var(--t1); }
+        .just-actions { display: flex; gap: 10px; }
+
+        /* ── LEYENDA ── */
+        .leyenda {
+            display: flex; gap: 12px; justify-content: center;
+            flex-wrap: wrap; padding: 16px 20px;
+            background: rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 12px; margin-bottom: 20px;
+        }
+        .ley-item { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; color: var(--t2); }
+        .ley-dot {
+            width: 30px; height: 30px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.9rem; font-weight: 900;
+        }
+        .ley-dot.presente   { background: rgba(16,185,129,0.15); border: 1px solid #10b981; color: #10b981; }
+        .ley-dot.ausente    { background: rgba(239,68,68,0.15);  border: 1px solid #ef4444; color: #ef4444; }
+        .ley-dot.retardo    { background: rgba(251,191,36,0.15); border: 1px solid #fbbf24; color: #fbbf24; }
+        .ley-dot.justificado { background: rgba(59,130,246,0.15); border: 1px solid #3b82f6; color: #3b82f6; }
+        .ley-dot.sin-reg    { background: rgba(107,114,128,0.1); border: 1px dashed rgba(107,114,128,0.35); color: var(--t3); }
+
+        /* ── TABLA ── */
+        .tabla-wrap {
+            overflow-x: auto;
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.07);
+            background: var(--card);
+            box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+        }
+        .tabla-asistencias {
+            width: 100%; border-collapse: separate; border-spacing: 0;
+            min-width: 700px;
         }
 
+        /* THEAD */
         .tabla-asistencias thead {
-            position: sticky;
-            top: 0;
-            z-index: 10;
+            position: sticky; top: 0; z-index: 10;
         }
-
         .tabla-asistencias th {
-            padding: 15px 12px;
-            text-align: center;
-            font-weight: 800;
-            color: var(--text-primary);
-            text-transform: uppercase;
-            font-size: 0.8rem;
-            letter-spacing: 0.5px;
-            background: rgba(139, 92, 246, 0.2);
-            border-bottom: 3px solid var(--card-border);
+            padding: 14px 12px; text-align: center;
+            font-family: 'Orbitron', sans-serif; font-size: 0.6rem; font-weight: 700;
+            letter-spacing: 1.5px; color: var(--t2); text-transform: uppercase;
+            background: linear-gradient(180deg, rgba(15,22,40,0.99) 0%, rgba(12,17,32,0.99) 100%);
+            border-bottom: 1px solid rgba(0,229,255,0.12);
             white-space: nowrap;
         }
-
         .tabla-asistencias th:first-child {
             text-align: left;
-            position: sticky;
-            left: 0;
-            z-index: 11;
-            background: rgba(139, 92, 246, 0.3);
-            min-width: 200px;
+            position: sticky; left: 0; z-index: 11;
+            background: rgba(12,17,32,0.99);
+            min-width: 200px; padding-left: 18px;
+            border-right: 1px solid rgba(0,229,255,0.1);
+            color: var(--cyan); opacity: 0.9;
         }
+        .th-fecha { line-height: 1.4; }
+        .th-fecha .dia-nombre { color: var(--t3); font-size: 0.55rem; }
+        .th-fecha .dia-num { color: var(--t1); font-size: 0.65rem; }
 
+        /* TBODY */
         .tabla-asistencias td {
-            padding: 12px;
-            text-align: center;
-            border-bottom: 1px solid rgba(139, 92, 246, 0.1);
-            transition: all 0.2s;
+            padding: 10px 8px; text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            transition: background 0.15s;
         }
-
         .tabla-asistencias td:first-child {
             text-align: left;
-            font-weight: 700;
-            color: var(--text-primary);
-            position: sticky;
-            left: 0;
-            background: var(--card-bg);
-            z-index: 5;
-            border-right: 2px solid var(--card-border);
+            position: sticky; left: 0; z-index: 5;
+            background: var(--card);
+            border-right: 1px solid rgba(0,229,255,0.08);
+            padding-left: 14px; padding-right: 14px;
+        }
+        .tabla-asistencias tbody tr:hover td { background: rgba(0,229,255,0.02); }
+        .tabla-asistencias tbody tr:hover td:first-child { background: rgba(0,229,255,0.04); }
+
+        /* alerta de muchas faltas */
+        .alerta-faltas td:first-child { border-left: 3px solid rgba(239,68,68,0.6); }
+        .alerta-faltas { background: rgba(239,68,68,0.02); }
+
+        /* celda nombre */
+        .alumno-name-cell {
+            display: flex; align-items: center; gap: 10px; min-width: 180px;
+        }
+        .num-badge-sm {
+            width: 30px; height: 30px; flex-shrink: 0; border-radius: 50%;
+            background: linear-gradient(135deg, rgba(251,191,36,0.12), rgba(245,158,11,0.06));
+            border: 1px solid rgba(251,191,36,0.4);
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Orbitron', sans-serif; font-size: 0.65rem; font-weight: 900;
+            color: var(--gold);
+        }
+        .alumno-nombre-text {
+            font-size: 0.88rem; font-weight: 600; color: var(--t1);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
 
-        .tabla-asistencias tbody tr:hover {
-            background: rgba(139, 92, 246, 0.05);
-        }
-
-        .tabla-asistencias tbody tr:hover td:first-child {
-            background: rgba(139, 92, 246, 0.1);
-        }
-
+        /* CELDAS DE ASISTENCIA */
         .celda-asistencia {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            font-size: 1.3rem;
-            cursor: pointer;
-            transition: all 0.2s;
-            position: relative;
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 36px; height: 36px; border-radius: 8px;
+            font-size: 0.9rem; font-weight: 900; cursor: pointer;
+            transition: all 0.18s; position: relative;
+            font-family: 'Rajdhani', sans-serif;
         }
-
-        .celda-asistencia:hover {
-            transform: scale(1.2);
-        }
-
-        .celda-presente {
-            background: rgba(16, 185, 129, 0.2);
-            border: 2px solid #10b981;
-        }
-
-        .celda-ausente {
-            background: rgba(239, 68, 68, 0.2);
-            border: 2px solid #ef4444;
-        }
-
-        .celda-retardo {
-            background: rgba(251, 191, 36, 0.2);
-            border: 2px solid var(--accent-gold);
-        }
-
-        .celda-justificado {
-            background: rgba(59, 130, 246, 0.2);
-            border: 2px solid #3b82f6;
-        }
-
+        .celda-asistencia:hover { transform: scale(1.2); z-index: 5; }
+        .celda-presente   { background: rgba(16,185,129,0.15); border: 1.5px solid #10b981; color: #10b981; }
+        .celda-ausente    { background: rgba(239,68,68,0.15);  border: 1.5px solid #ef4444; color: #ef4444; cursor: pointer; }
+        .celda-ausente:hover { box-shadow: 0 0 10px rgba(239,68,68,0.4); }
+        .celda-retardo    { background: rgba(251,191,36,0.15); border: 1.5px solid #fbbf24; color: #fbbf24; }
+        .celda-justificado { background: rgba(59,130,246,0.15); border: 1.5px solid #3b82f6; color: #3b82f6; }
         .celda-sin-registro {
-            background: rgba(107, 114, 128, 0.1);
-            border: 2px dashed rgba(107, 114, 128, 0.3);
-            color: var(--text-muted);
+            background: rgba(107,114,128,0.07);
+            border: 1.5px dashed rgba(107,114,128,0.3); color: var(--t3);
         }
 
+        /* hora pequeña debajo de celda */
+        .hora-label {
+            display: block; font-size: 0.62rem; color: var(--t3);
+            margin-top: 2px; font-family: 'Rajdhani', sans-serif; font-weight: 500;
+        }
+
+        /* COLUMNAS RESUMEN */
         .resumen-col {
-            background: rgba(139, 92, 246, 0.1) !important;
-            font-weight: 700;
-            border-left: 2px solid var(--card-border);
+            background: rgba(0,0,0,0.2) !important;
+            border-left: 1px solid rgba(255,255,255,0.05) !important;
+            font-family: 'Orbitron', sans-serif; font-size: 0.85rem; font-weight: 700;
         }
-
-        .resumen-estadisticas {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 15px;
-            margin-bottom: 30px;
+        .th-resumen {
+            background: rgba(0,0,0,0.3) !important;
+            border-left: 1px solid rgba(0,229,255,0.08) !important;
         }
+        .resumen-presente { color: var(--green); }
+        .resumen-ausente  { color: var(--red); }
+        .resumen-retardo  { color: var(--gold); }
+        .resumen-justificado { color: var(--blue); }
 
-        .stat-card {
-            background: var(--card-bg);
-            border-radius: 15px;
-            padding: 20px;
-            border: 2px solid var(--card-border);
-            text-align: center;
+        /* ── LOADING / EMPTY ── */
+        .loading-box {
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; padding: 60px; gap: 16px; color: var(--t2);
         }
-
-        .stat-value {
-            font-size: 2rem;
-            font-weight: 800;
-            margin-bottom: 5px;
+        .empty-box {
+            text-align: center; padding: 60px; color: var(--t3);
         }
+        .empty-icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.4; }
+        .empty-title { font-family: 'Orbitron', sans-serif; font-size: 0.85rem; letter-spacing: 2px; color: var(--t3); margin-bottom: 8px; }
+        .empty-sub { font-size: 0.88rem; }
 
-        .stat-value.presente { color: #10b981; }
-        .stat-value.ausente { color: #ef4444; }
-        .stat-value.retardo { color: var(--accent-gold); }
-        .stat-value.justificado { color: #3b82f6; }
-
-        .stat-label {
-            color: var(--text-secondary);
-            font-weight: 700;
-            text-transform: uppercase;
-            font-size: 0.8rem;
-            letter-spacing: 0.5px;
-        }
-
-        .leyenda {
-            display: flex;
-            gap: 20px;
-            justify-content: center;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
-            padding: 20px;
-            background: rgba(139, 92, 246, 0.05);
-            border-radius: 15px;
-        }
-
-        .leyenda-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.9rem;
-            font-weight: 600;
-        }
-
-        .leyenda-icono {
-            width: 30px;
-            height: 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 8px;
-            font-size: 1.1rem;
-        }
-
-        .alerta-faltas {
-            background: rgba(239, 68, 68, 0.1);
-            border-left: 4px solid #ef4444;
-        }
-
-        .loading-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 60px;
-            gap: 20px;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-            color: var(--text-muted);
-        }
-
-        .empty-state-icon {
-            font-size: 4rem;
-            margin-bottom: 20px;
-            opacity: 0.5;
-        }
-
+        /* ── TOOLTIP ── */
         .tooltip {
-            position: absolute;
-            background: rgba(17, 24, 39, 0.95);
-            color: white;
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            white-space: nowrap;
-            z-index: 1000;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.2s;
+            position: fixed; z-index: 1000; pointer-events: none;
+            background: rgba(10,15,30,0.97);
+            border: 1px solid rgba(0,229,255,0.2);
+            border-radius: 8px; padding: 8px 12px;
+            font-size: 0.82rem; font-family: 'Rajdhani', sans-serif;
+            color: var(--t1); font-weight: 600; line-height: 1.5;
+            white-space: pre-line;
+            opacity: 0; transition: opacity 0.15s;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
         }
-
-        .tooltip.show {
-            opacity: 1;
-        }
-
-        @keyframes slideIn {
-            from {
-                transform: translateX(100%);
-                opacity: 0;
-            }
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-
-        @keyframes slideOut {
-            from {
-                transform: translateX(0);
-                opacity: 1;
-            }
-            to {
-                transform: translateX(100%);
-                opacity: 0;
-            }
-        }
+        .tooltip.show { opacity: 1; }
 
         @media (max-width: 768px) {
-            .filtros-row {
-                grid-template-columns: 1fr;
-            }
-
-            .tabla-asistencias th:first-child,
-            .tabla-asistencias td:first-child {
-                min-width: 150px;
-            }
-
-            .resumen-estadisticas {
-                grid-template-columns: 1fr 1fr;
-            }
+            .filtros-row { grid-template-columns: 1fr 1fr; }
+            .just-grid { grid-template-columns: 1fr; }
+            .container { padding: 14px; }
+            .header { padding: 20px 16px; }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <div class="header">
-            <h1 id="titulo-principal">
-                <img src="/images/logo-escuela.svg" alt="Logo Escuela" class="logo-escuela">
-                📅 Tabla de Asistencias
-            </h1>
-            <p id="subtitulo">Consulta el historial de asistencias del grupo</p>
-            <button class="back-button" onclick="volverDashboard()">← Volver</button>
-        </div>
+        <!-- HEADER -->
+        <header class="header">
+            <div class="header-top">
+                <div class="logo-ring">
+                    <svg viewBox="0 0 32 32" fill="none">
+                        <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" stroke="rgba(0,229,255,0.5)" stroke-width="1.2" fill="rgba(0,229,255,0.04)"/>
+                        <text x="16" y="20" text-anchor="middle" font-family="Orbitron" font-size="9" font-weight="900" fill="#00e5ff">CA</text>
+                    </svg>
+                </div>
+                <div>
+                    <div class="hdr-grade" id="titulo-principal">Tabla de Asistencias</div>
+                    <div class="hdr-meta" id="subtitulo">
+                        <span>Consulta el historial de asistencias del grupo</span>
+                    </div>
+                </div>
+            </div>
+            <button class="nav-btn back" onclick="volverDashboard()" style="margin-top: 14px;">
+                <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 2L4 7l5 5"/></svg>
+                Volver
+            </button>
+        </header>
 
-        <!-- Filtros -->
-        <div class="filtros-container">
+        <!-- FILTROS -->
+        <div class="panel">
             <div class="filtros-row">
                 <div class="filtro-group">
                     <label class="filtro-label">Fecha Inicio</label>
                     <input type="date" id="filtro-fecha-inicio" class="filtro-input">
                 </div>
-
                 <div class="filtro-group">
                     <label class="filtro-label">Fecha Fin</label>
                     <input type="date" id="filtro-fecha-fin" class="filtro-input">
                 </div>
-
-                <button class="btn btn-secondary" onclick="cargarUltimaSemana()">
-                    📅 Última Semana
+                <button class="btn-week" onclick="cargarUltimaSemana()">
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="1" y="2" width="12" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M1 5.5h12M4.5 1v2M9.5 1v2" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>
+                    Última Semana
                 </button>
-                <button class="btn btn-primary" onclick="cargarTabla()">
-                    🔍 Buscar
-                </button>
-            </div>
-            <div style="margin-top: 15px;">
-                <button class="btn btn-primary" onclick="mostrarPanelJustificacion()"
-                        style="width: 100%; background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">
-                    📝 Justificar Faltas
+                <button class="btn-search" onclick="cargarTabla()">
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="6" r="4"/><path d="M10 10l2.5 2.5" stroke-linecap="round"/></svg>
+                    Buscar
                 </button>
             </div>
+            <button class="btn-justify" onclick="mostrarPanelJustificacion()">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M2 2h10v10H2z" fill="none" stroke="currentColor" stroke-width="1"/><path d="M5 7l2 2 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>
+                Justificar Faltas
+            </button>
         </div>
 
-        <!-- Leyenda -->
-        <div class="leyenda">
-            <div class="leyenda-item">
-                <span class="leyenda-icono celda-presente">✓</span>
-                <span>Presente</span>
-            </div>
-            <div class="leyenda-item">
-                <span class="leyenda-icono celda-ausente">✗</span>
-                <span>Ausente</span>
-            </div>
-            <div class="leyenda-item">
-                <span class="leyenda-icono celda-retardo">🕐</span>
-                <span>Retardo</span>
-            </div>
-            <div class="leyenda-item">
-                <span class="leyenda-icono celda-justificado">📝</span>
-                <span>Justificada</span>
-            </div>
-            <div class="leyenda-item">
-                <span class="leyenda-icono celda-sin-registro">-</span>
-                <span>Sin registro</span>
-            </div>
-        </div>
-
-        <!-- Panel de Justificación de Faltas -->
-        <div id="panel-justificacion" class="filtros-container" style="display: none;">
-            <h3 style="margin-bottom: 20px; color: var(--text-primary); font-size: 1.2rem;">
-                📝 Justificar Faltas Retroactivamente
-            </h3>
-            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; align-items: end;">
+        <!-- PANEL JUSTIFICACIÓN -->
+        <div class="panel panel-justificacion" id="panel-justificacion">
+            <div class="panel-title">Justificar Faltas Retroactivamente</div>
+            <div class="just-grid">
                 <div class="filtro-group">
                     <label class="filtro-label">Alumno</label>
                     <select id="select-alumno-justificar" class="filtro-input">
@@ -409,64 +380,59 @@
                     <input type="date" id="justificar-fecha-fin" class="filtro-input">
                 </div>
             </div>
-            <div style="margin-top: 15px;">
-                <div class="filtro-group">
-                    <label class="filtro-label">Motivo del Justificante</label>
-                    <textarea id="motivo-justificante" class="filtro-input"
-                              placeholder="Ej: Cita médica, Enfermedad, Asunto familiar..."
-                              rows="2"
-                              style="resize: vertical; font-family: inherit;"></textarea>
-                </div>
+            <div class="filtro-group" style="margin-bottom: 14px;">
+                <label class="filtro-label">Motivo del Justificante</label>
+                <textarea id="motivo-justificante" class="filtro-input" rows="2"
+                    placeholder="Ej: Cita médica, Enfermedad, Asunto familiar..."></textarea>
             </div>
-            <div style="margin-top: 15px; display: flex; gap: 10px;">
-                <button class="btn btn-primary" onclick="justificarFaltasAlumno()"
-                        style="flex: 1;">
-                    ✅ Justificar Faltas en Periodo
+            <div class="just-actions">
+                <button class="btn-confirm" onclick="justificarFaltasAlumno()">
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7l3.5 3.5L12 3"/></svg>
+                    Justificar Faltas en Periodo
                 </button>
-                <button class="btn btn-secondary" onclick="ocultarPanelJustificacion()"
-                        style="flex: 0;">
-                    ❌ Cancelar
+                <button class="btn-cancel" onclick="ocultarPanelJustificacion()">
+                    Cancelar
                 </button>
             </div>
-            <div style="margin-top: 15px; padding: 15px; background: rgba(59, 130, 246, 0.1); border-radius: 12px; border-left: 4px solid #3b82f6;">
-                <p style="margin: 0; font-size: 0.9rem; color: var(--text-secondary);">
-                    <strong>💡 Tip:</strong> Selecciona un alumno y un rango de fechas. Todas las <strong>faltas sin justificar</strong> en ese periodo se cambiarán a <strong>justificadas</strong>. También puedes hacer click directamente en cualquier celda de falta (✗) en la tabla para justificarla individualmente.
-                </p>
+            <div class="just-tip">
+                <strong>Tip:</strong> Selecciona un alumno y un rango de fechas. Todas las <strong>faltas sin justificar</strong> en ese periodo se cambiarán a <strong>justificadas</strong>. También puedes hacer click directamente en cualquier celda de falta (✗) en la tabla para justificarla individualmente.
             </div>
         </div>
 
-        <!-- Tabla -->
-        <div class="tabla-scroll-container">
-            <div id="loading" class="loading-container">
-                <div class="spinner"></div>
-                <p>Cargando asistencias...</p>
-            </div>
+        <!-- LEYENDA -->
+        <div class="leyenda">
+            <div class="ley-item"><span class="ley-dot presente">✓</span> Presente</div>
+            <div class="ley-item"><span class="ley-dot ausente">✗</span> Ausente</div>
+            <div class="ley-item"><span class="ley-dot retardo">◎</span> Retardo</div>
+            <div class="ley-item"><span class="ley-dot justificado">✦</span> Justificada</div>
+            <div class="ley-item"><span class="ley-dot sin-reg">—</span> Sin registro</div>
+        </div>
 
+        <!-- TABLA -->
+        <div class="tabla-wrap">
+            <div id="loading" class="loading-box">
+                <div class="spinner"></div>
+                <span style="font-family:'Orbitron',sans-serif;font-size:0.7rem;letter-spacing:2px;color:var(--t3)">CARGANDO ASISTENCIAS</span>
+            </div>
             <div id="tabla-container" style="display: none;">
                 <table class="tabla-asistencias" id="tabla-asistencias">
                     <thead>
                         <tr id="tabla-header">
                             <th>Alumno</th>
-                            <!-- Fechas se cargarán aquí -->
                         </tr>
                     </thead>
-                    <tbody id="tabla-body">
-                        <!-- Filas se cargarán aquí -->
-                    </tbody>
+                    <tbody id="tabla-body"></tbody>
                 </table>
             </div>
-
-            <div id="empty-state" class="empty-state" style="display: none;">
-                <div class="empty-state-icon">📭</div>
-                <div class="empty-state-text">No hay asistencias registradas</div>
-                <p style="margin-top: 10px; color: var(--text-muted);">
-                    Intenta seleccionar un rango de fechas diferente
-                </p>
+            <div id="empty-state" class="empty-box" style="display: none;">
+                <div class="empty-icon">📭</div>
+                <div class="empty-title">Sin registros</div>
+                <div class="empty-sub" style="color:var(--t3)">Intenta seleccionar un rango de fechas diferente</div>
             </div>
         </div>
     </div>
 
-    <!-- Tooltip -->
+    <!-- TOOLTIP -->
     <div id="tooltip" class="tooltip"></div>
 
     <script>
@@ -551,23 +517,35 @@
 
                 header.innerHTML += `
                     <th>
-                        <div style="text-transform: capitalize;">${dia}</div>
-                        <div>${diaNum} ${mes}</div>
+                        <div class="th-fecha">
+                            <div class="dia-nombre">${dia.toUpperCase()}</div>
+                            <div class="dia-num">${diaNum} ${mes.toUpperCase()}</div>
+                        </div>
                     </th>
                 `;
             });
 
-            // Columnas de resumen
-            header.innerHTML += `
-                <th class="resumen-col">✓</th>
-                <th class="resumen-col">✗</th>
-                <th class="resumen-col">🕐</th>
-                <th class="resumen-col">📝</th>
-            `;
+            // Columnas de resumen con colores semánticos
+            const resumenHeaders = [
+                { icon: '✓', color: 'var(--green)' },
+                { icon: '✗', color: 'var(--red)' },
+                { icon: '◎', color: 'var(--gold)' },
+                { icon: '✦', color: 'var(--blue)' }
+            ];
+            resumenHeaders.forEach(r => {
+                header.innerHTML += `<th class="th-resumen" style="color:${r.color}">${r.icon}</th>`;
+            });
 
             // Construir body
             const body = document.getElementById('tabla-body');
             body.innerHTML = '';
+
+            const iconos = {
+                'presente': '✓',
+                'ausente': '✗',
+                'retardo': '◎',
+                'justificado': '✦'
+            };
 
             alumnos.forEach(alumno => {
                 const tr = document.createElement('tr');
@@ -577,11 +555,14 @@
                     tr.classList.add('alerta-faltas');
                 }
 
-                // Columna de nombre con numero de lista
-                tr.innerHTML = `<td style="display: flex; align-items: center; gap: 10px;">
-                    <div class="num-lista-circle" style="width:30px;height:30px;font-size:0.8rem;">${alumno.numeroLista || ''}</div>
-                    <span>${alumno.nombreCompleto}</span>
-                </td>`;
+                // Columna de nombre con badge
+                const tdNombre = document.createElement('td');
+                tdNombre.innerHTML = `
+                    <div class="alumno-name-cell">
+                        <div class="num-badge-sm">${alumno.numeroLista || '—'}</div>
+                        <span class="alumno-nombre-text">${alumno.nombreCompleto}</span>
+                    </div>`;
+                tr.appendChild(tdNombre);
 
                 // Columnas de asistencia por fecha
                 fechas.forEach(fecha => {
@@ -589,40 +570,27 @@
                     const td = document.createElement('td');
 
                     if (asistenciasDia && asistenciasDia.length > 0) {
-                        const iconos = {
-                            'presente': '✓',
-                            'ausente': '✗',
-                            'retardo': '🕐',
-                            'justificado': '📝'
-                        };
-
-                        // Si hay múltiples asistencias en el mismo día, mostrar todas
-                        asistenciasDia.forEach((asistencia, index) => {
+                        asistenciasDia.forEach((asistencia) => {
                             const container = document.createElement('div');
                             container.style.display = 'inline-block';
-                            container.style.marginRight = '5px';
+                            container.style.margin = '2px';
 
                             const celda = document.createElement('span');
                             celda.className = `celda-asistencia celda-${asistencia.estado}`;
-                            celda.textContent = iconos[asistencia.estado];
+                            celda.textContent = iconos[asistencia.estado] || '?';
 
                             // Guardar datos en el elemento
                             celda.dataset.asistenciaId = asistencia.id;
-                            celda.dataset.alumnoNombre = alumno.nombreCompleto;
-                            celda.dataset.fecha = fecha;
 
-                            // Construir tooltip con hora y observaciones
-                            let tooltipText = `${asistencia.estado.toUpperCase()} - ${asistencia.hora}`;
+                            // Construir tooltip
+                            let tooltipText = `${asistencia.estado.toUpperCase()} — ${asistencia.hora}`;
                             if (asistencia.observaciones) {
                                 tooltipText += `\n${asistencia.observaciones}`;
                             }
 
                             // Si es ausente, agregar hint de click para justificar
                             if (asistencia.estado === 'ausente') {
-                                tooltipText += '\n\n👆 Click para justificar esta falta';
-                                celda.style.cursor = 'pointer';
-
-                                // Agregar evento de click
+                                tooltipText += '\n\nClick para justificar';
                                 celda.addEventListener('click', () => {
                                     justificarFaltaIndividual(
                                         asistencia.id,
@@ -632,9 +600,6 @@
                                 });
                             }
 
-                            celda.title = tooltipText;
-
-                            // Mostrar tooltip detallado
                             celda.addEventListener('mouseenter', (e) => mostrarTooltip(e, tooltipText));
                             celda.addEventListener('mouseleave', ocultarTooltip);
 
@@ -643,9 +608,7 @@
                             // Mostrar hora pequeña si hay múltiples registros
                             if (asistenciasDia.length > 1) {
                                 const horaLabel = document.createElement('small');
-                                horaLabel.style.display = 'block';
-                                horaLabel.style.fontSize = '0.7rem';
-                                horaLabel.style.color = 'var(--text-muted)';
+                                horaLabel.className = 'hora-label';
                                 horaLabel.textContent = asistencia.hora;
                                 container.appendChild(horaLabel);
                             }
@@ -655,33 +618,26 @@
                     } else {
                         const celda = document.createElement('span');
                         celda.className = 'celda-asistencia celda-sin-registro';
-                        celda.textContent = '-';
+                        celda.textContent = '—';
                         td.appendChild(celda);
                     }
 
                     tr.appendChild(td);
                 });
 
-                // Columnas de resumen - USAR appendChild EN VEZ DE innerHTML +=
-                const tdPresente = document.createElement('td');
-                tdPresente.className = 'resumen-col';
-                tdPresente.textContent = alumno.resumen.presente;
-                tr.appendChild(tdPresente);
-
-                const tdAusente = document.createElement('td');
-                tdAusente.className = 'resumen-col';
-                tdAusente.textContent = alumno.resumen.ausente;
-                tr.appendChild(tdAusente);
-
-                const tdRetardo = document.createElement('td');
-                tdRetardo.className = 'resumen-col';
-                tdRetardo.textContent = alumno.resumen.retardo;
-                tr.appendChild(tdRetardo);
-
-                const tdJustificado = document.createElement('td');
-                tdJustificado.className = 'resumen-col';
-                tdJustificado.textContent = alumno.resumen.justificado;
-                tr.appendChild(tdJustificado);
+                // Columnas de resumen con colores semánticos
+                const resumenes = [
+                    { key: 'presente',    cls: 'resumen-presente' },
+                    { key: 'ausente',     cls: 'resumen-ausente' },
+                    { key: 'retardo',     cls: 'resumen-retardo' },
+                    { key: 'justificado', cls: 'resumen-justificado' },
+                ];
+                resumenes.forEach(r => {
+                    const td = document.createElement('td');
+                    td.className = `resumen-col ${r.cls}`;
+                    td.textContent = alumno.resumen[r.key] ?? 0;
+                    tr.appendChild(td);
+                });
 
                 body.appendChild(tr);
             });
@@ -787,7 +743,7 @@
                 const data = await response.json();
 
                 if (data.success) {
-                    mostrarNotificacion(`✅ ${data.mensaje}`, 'success');
+                    mostrarNotificacion(data.mensaje, 'success');
                     ocultarPanelJustificacion();
                     // Recargar tabla
                     cargarTabla();
@@ -823,7 +779,7 @@
                 const data = await response.json();
 
                 if (data.success) {
-                    mostrarNotificacion('✅ Falta justificada exitosamente', 'success');
+                    mostrarNotificacion('Falta justificada exitosamente', 'success');
                     // Recargar tabla
                     cargarTabla();
                 } else {
@@ -839,8 +795,8 @@
         function mostrarTooltip(event, texto) {
             const tooltip = document.getElementById('tooltip');
             tooltip.textContent = texto;
-            tooltip.style.left = event.pageX + 10 + 'px';
-            tooltip.style.top = event.pageY + 10 + 'px';
+            tooltip.style.left = (event.clientX + 12) + 'px';
+            tooltip.style.top = (event.clientY + 12) + 'px';
             tooltip.classList.add('show');
         }
 
@@ -859,40 +815,17 @@
             const notification = document.createElement('div');
             notification.className = `notification ${tipo}`;
             notification.textContent = mensaje;
-            notification.style.cssText = `
-                position: fixed;
-                top: 20px;
-                right: 20px;
-                padding: 15px 25px;
-                border-radius: 12px;
-                font-weight: 700;
-                z-index: 10000;
-                animation: slideIn 0.3s ease-out;
-                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
-            `;
-
-            // Colores según tipo
-            if (tipo === 'error') {
-                notification.style.background = 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)';
-                notification.style.color = 'white';
-            } else if (tipo === 'success') {
-                notification.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
-                notification.style.color = 'white';
-            } else {
-                notification.style.background = 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)';
-                notification.style.color = 'white';
-            }
-
             document.body.appendChild(notification);
 
             setTimeout(() => {
-                notification.style.animation = 'slideOut 0.3s ease-in';
+                notification.style.opacity = '0';
+                notification.style.transition = 'opacity 0.3s';
                 setTimeout(() => notification.remove(), 300);
             }, 3000);
         }
 
         // Inicializar
-        cargarAlumnos(); // Cargar alumnos para el select de justificación
+        cargarAlumnos();
         cargarUltimaSemana();
     </script>
 </body>
