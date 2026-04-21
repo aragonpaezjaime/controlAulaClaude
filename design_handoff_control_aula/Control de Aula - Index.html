@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de Aula — Seleccionar Grupo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:        #060810;
+  --bg2:       #0a0f1e;
+  --bg3:       #0f1628;
+  --card:      #0c1120;
+  --card2:     #111828;
+  --cyan:      #00e5ff;
+  --cyan2:     #00b4cc;
+  --purple:    #a855f7;
+  --purple2:   #7c3aed;
+  --gold:      #fbbf24;
+  --gold2:     #f59e0b;
+  --green:     #10b981;
+  --red:       #ef4444;
+  --t1:        #e2e8f0;
+  --t2:        #94a3b8;
+  --t3:        #475569;
+  --border:    rgba(0,229,255,0.18);
+  --border2:   rgba(168,85,247,0.25);
+  --glow-c:    rgba(0,229,255,0.35);
+  --glow-p:    rgba(168,85,247,0.35);
+  --glow-g:    rgba(251,191,36,0.4);
+}
+
+body {
+  font-family: 'Rajdhani', sans-serif;
+  background: var(--bg);
+  color: var(--t1);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── BACKGROUND ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(0,229,255,0.04) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(168,85,247,0.04) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(251,191,36,0.02) 0%, transparent 60%);
+  pointer-events: none;
+}
+body::after {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+}
+
+.wrap { max-width: 1380px; margin: 0 auto; padding: 28px 24px; position: relative; z-index: 1; }
+
+/* ── HEADER ── */
+.header {
+  background: linear-gradient(135deg, rgba(10,15,30,0.95) 0%, rgba(15,22,40,0.95) 100%);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px 40px;
+  margin-bottom: 36px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 40px rgba(0,229,255,0.06), 0 20px 40px rgba(0,0,0,0.5);
+}
+.header::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cyan), var(--purple), var(--gold), transparent);
+}
+.header::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(0,229,255,0.03) 0%, transparent 60%);
+  pointer-events: none;
+}
+.header-inner {
+  display: flex; align-items: center; gap: 24px;
+  position: relative; z-index: 1;
+}
+.logo-hex {
+  width: 72px; height: 72px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--bg3), var(--card2));
+  border: 2px solid rgba(0,229,255,0.4);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 20px rgba(0,229,255,0.25), inset 0 0 20px rgba(0,229,255,0.05);
+  animation: logoPulse 3s ease-in-out infinite;
+}
+@keyframes logoPulse {
+  0%,100% { box-shadow: 0 0 20px rgba(0,229,255,0.25), inset 0 0 20px rgba(0,229,255,0.05); }
+  50%      { box-shadow: 0 0 35px rgba(0,229,255,0.45), inset 0 0 25px rgba(0,229,255,0.1); }
+}
+.logo-hex svg { width: 40px; height: 40px; }
+.header-text { flex: 1; }
+.header-tag {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.65rem; font-weight: 600; letter-spacing: 4px;
+  color: var(--cyan); text-transform: uppercase;
+  margin-bottom: 6px; opacity: 0.8;
+}
+.header-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2rem; font-weight: 900;
+  letter-spacing: 1px; line-height: 1;
+  background: linear-gradient(135deg, #fff 0%, var(--cyan) 60%, var(--purple) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+.header-sub {
+  font-size: 1rem; color: var(--t2); font-weight: 400;
+  letter-spacing: 0.5px;
+}
+.header-actions {
+  display: flex; gap: 12px; flex-shrink: 0;
+  position: relative; z-index: 1;
+}
+.btn-hdr {
+  display: flex; align-items: center; gap: 8px;
+  padding: 11px 20px; border: none; border-radius: 8px;
+  font-family: 'Rajdhani', sans-serif; font-size: 0.9rem; font-weight: 700;
+  letter-spacing: 0.5px; cursor: pointer; transition: all 0.25s;
+  text-transform: uppercase;
+}
+.btn-hdr.gold {
+  background: linear-gradient(135deg, rgba(251,191,36,0.15), rgba(245,158,11,0.1));
+  border: 1px solid rgba(251,191,36,0.5);
+  color: var(--gold);
+}
+.btn-hdr.gold:hover {
+  background: linear-gradient(135deg, rgba(251,191,36,0.25), rgba(245,158,11,0.2));
+  box-shadow: 0 0 20px rgba(251,191,36,0.3);
+  transform: translateY(-2px);
+}
+.btn-hdr.green {
+  background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(5,150,105,0.1));
+  border: 1px solid rgba(16,185,129,0.5);
+  color: var(--green);
+}
+.btn-hdr.green:hover {
+  background: linear-gradient(135deg, rgba(16,185,129,0.25), rgba(5,150,105,0.2));
+  box-shadow: 0 0 20px rgba(16,185,129,0.3);
+  transform: translateY(-2px);
+}
+.btn-hdr svg { width: 16px; height: 16px; }
+
+/* ── SECTION HEADER ── */
+.section-hdr {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 24px;
+}
+.section-hdr-line {
+  height: 1px; flex: 1;
+  background: linear-gradient(90deg, var(--border), transparent);
+}
+.section-hdr-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 4px;
+  color: var(--t3); text-transform: uppercase;
+}
+
+/* ── GROUP GRID ── */
+.grupos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 20px;
+}
+.grupo-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px 26px 24px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+.grupo-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--gold), var(--purple));
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.3s ease;
+}
+.grupo-card::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(0,229,255,0.04) 0%, transparent 60%);
+  opacity: 0; transition: opacity 0.3s;
+}
+.grupo-card:hover {
+  border-color: rgba(0,229,255,0.4);
+  transform: translateY(-6px);
+  box-shadow: 0 0 30px rgba(0,229,255,0.12), 0 12px 40px rgba(0,0,0,0.4);
+}
+.grupo-card:hover::before { transform: scaleX(1); }
+.grupo-card:hover::after { opacity: 1; }
+
+/* corner accent */
+.grupo-card .corner {
+  position: absolute; top: 0; right: 0;
+  width: 40px; height: 40px;
+  background: linear-gradient(225deg, rgba(0,229,255,0.1) 0%, transparent 60%);
+  border-left: 1px solid rgba(0,229,255,0.15);
+  border-bottom: 1px solid rgba(0,229,255,0.15);
+  border-bottom-left-radius: 12px;
+}
+
+.grado-label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2rem; font-weight: 900;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 18px; line-height: 1;
+  letter-spacing: -0.5px;
+  position: relative; z-index: 1;
+}
+
+.materia-row {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 1rem; font-weight: 600;
+  color: var(--cyan); margin-bottom: 12px;
+  position: relative; z-index: 1;
+}
+.materia-row svg { opacity: 0.7; flex-shrink: 0; }
+
+.info-rows { margin-bottom: 20px; position: relative; z-index: 1; }
+.info-row {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.9rem; color: var(--t2); font-weight: 500;
+  margin-bottom: 7px;
+}
+.info-row svg { width: 14px; height: 14px; opacity: 0.5; flex-shrink: 0; }
+
+.nivel-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 16px;
+  background: linear-gradient(135deg, rgba(168,85,247,0.15), rgba(124,58,237,0.1));
+  border: 1px solid rgba(168,85,247,0.35);
+  border-radius: 30px;
+  font-size: 0.8rem; font-weight: 700;
+  color: var(--purple); letter-spacing: 0.3px;
+  position: relative; z-index: 1;
+}
+.nivel-badge svg { width: 12px; height: 12px; }
+
+/* ── STATS ROW ── */
+.card-stats {
+  display: flex; gap: 10px;
+  margin-bottom: 20px;
+  position: relative; z-index: 1;
+}
+.stat-pill {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  gap: 6px; padding: 7px 10px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 8px;
+  font-size: 0.82rem; font-weight: 600; color: var(--t2);
+}
+.stat-pill span { color: var(--t1); font-family: 'Orbitron', sans-serif; font-size: 0.75rem; }
+
+/* ── HOVER ARROW ── */
+.card-arrow {
+  position: absolute; bottom: 20px; right: 20px;
+  width: 32px; height: 32px;
+  background: rgba(0,229,255,0.08);
+  border: 1px solid rgba(0,229,255,0.2);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transform: translateX(-6px);
+  transition: all 0.3s;
+}
+.grupo-card:hover .card-arrow {
+  opacity: 1; transform: translateX(0);
+}
+
+/* ── SCANLINES ── */
+.scanlines {
+  position: fixed; inset: 0; z-index: 100;
+  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.03) 3px, rgba(0,0,0,0.03) 4px);
+  pointer-events: none;
+}
+
+/* ── TWEAKS PANEL ── */
+#tweaks-panel {
+  position: fixed; bottom: 24px; right: 24px; z-index: 500;
+  background: rgba(10,15,30,0.97);
+  border: 1px solid var(--border2);
+  border-radius: 12px; padding: 18px 20px;
+  min-width: 220px;
+  box-shadow: 0 0 30px rgba(168,85,247,0.2);
+  display: none;
+}
+#tweaks-panel h4 {
+  font-family: 'Orbitron', sans-serif; font-size: 0.7rem;
+  letter-spacing: 3px; color: var(--purple); margin-bottom: 14px;
+  text-transform: uppercase;
+}
+.tweak-row { margin-bottom: 12px; }
+.tweak-label { font-size: 0.8rem; color: var(--t2); margin-bottom: 5px; font-weight: 600; }
+.tweak-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.tweak-btn {
+  padding: 5px 12px; border-radius: 6px; font-size: 0.78rem; font-weight: 700;
+  border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05);
+  color: var(--t2); cursor: pointer; transition: all 0.2s;
+  font-family: 'Rajdhani', sans-serif;
+}
+.tweak-btn.active { background: rgba(0,229,255,0.15); border-color: var(--cyan); color: var(--cyan); }
+
+@media (max-width: 900px) {
+  .header-inner { flex-wrap: wrap; }
+  .header-actions { order: 3; width: 100%; }
+  .header-title { font-size: 1.5rem; }
+}
+@media (max-width: 600px) {
+  .wrap { padding: 16px; }
+  .header { padding: 24px 20px; }
+  .grupos-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grado-label { font-size: 1.5rem; }
+  .btn-hdr { padding: 9px 14px; font-size: 0.8rem; }
+}
+</style>
+</head>
+<body>
+<div class="scanlines"></div>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo-hex">
+        <svg viewBox="0 0 40 40" fill="none">
+          <polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" stroke="rgba(0,229,255,0.6)" stroke-width="1.5" fill="rgba(0,229,255,0.05)"/>
+          <text x="20" y="24" text-anchor="middle" font-family="Orbitron" font-size="11" font-weight="900" fill="#00e5ff">CA</text>
+        </svg>
+      </div>
+      <div class="header-text">
+        <div class="header-tag">Sistema de Gestión Escolar</div>
+        <h1 class="header-title">Control de Aula</h1>
+        <p class="header-sub">Selecciona un grupo para comenzar la sesión</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn-hdr gold" onclick="window.location.href='/admin-grupos.html'">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a2 2 0 012 2v.5h3.5a.5.5 0 010 1H13v9a1 1 0 01-1 1H4a1 1 0 01-1-1v-9h-.5a.5.5 0 010-1H6V3a2 2 0 012-2zm0 1a1 1 0 00-1 1v.5h2V3a1 1 0 00-1-1zM5 6v7h1V6H5zm2 0v7h2V6H7zm3 0v7h1V6h-1z"/></svg>
+          Administrar Grupos
+        </button>
+        <button class="btn-hdr green" onclick="exportarPuntos()">
+          <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 1a1 1 0 000 2h11.5a.5.5 0 000-1H2zm0 3a1 1 0 000 2h11.5a.5.5 0 000-1H2zm0 3a1 1 0 000 2H6.5a.5.5 0 000-1H2zm0 3a1 1 0 000 2h6.5a.5.5 0 000-1H2zm8.5.5a.5.5 0 011 0v2.793l.646-.647a.5.5 0 01.708.708l-1.5 1.5a.5.5 0 01-.708 0l-1.5-1.5a.5.5 0 01.708-.708l.646.647V10.5z"/></svg>
+          Respaldar XP/HP
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SECTION -->
+  <div class="section-hdr">
+    <div class="section-hdr-title">Grupos Activos</div>
+    <div class="section-hdr-line"></div>
+    <div class="section-hdr-title" id="grupo-count" style="color:var(--cyan);opacity:0.6;">— grupos</div>
+  </div>
+
+  <!-- GRID -->
+  <div class="grupos-grid" id="grupos-container"></div>
+
+</div>
+
+<!-- TWEAKS -->
+<div id="tweaks-panel">
+  <h4>Tweaks</h4>
+  <div class="tweak-row">
+    <div class="tweak-label">Accent color</div>
+    <div class="tweak-btns">
+      <button class="tweak-btn active" onclick="setAccent('cyan')" data-key="accent">Cyan</button>
+      <button class="tweak-btn" onclick="setAccent('purple')" data-key="accent">Purple</button>
+      <button class="tweak-btn" onclick="setAccent('gold')" data-key="accent">Gold</button>
+    </div>
+  </div>
+  <div class="tweak-row">
+    <div class="tweak-label">Cards per row</div>
+    <div class="tweak-btns">
+      <button class="tweak-btn" onclick="setCols('250px')" data-key="cols">Dense</button>
+      <button class="tweak-btn active" onclick="setCols('290px')" data-key="cols">Normal</button>
+      <button class="tweak-btn" onclick="setCols('360px')" data-key="cols">Wide</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{"accent":"cyan","cols":"290px"}/*EDITMODE-END*/;
+
+const grupos = [
+  { id:'1', grado:'1', grupo:'B', materia:'Tecnología 1', ciclo:'2025-2026', clases:10 },
+  { id:'2', grado:'2', grupo:'A', materia:'Física Elemental', ciclo:'2025-2026', clases:17 },
+  { id:'3', grado:'2', grupo:'B', materia:'Tecnología 2', ciclo:'2025-2026', clases:12 },
+  { id:'4', grado:'2', grupo:'C', materia:'Física Elemental', ciclo:'2025-2026', clases:20 },
+  { id:'5', grado:'2', grupo:'D', materia:'Física Elemental', ciclo:'2025-2026', clases:27 },
+  { id:'6', grado:'2', grupo:'H', materia:'Física Elemental', ciclo:'2025-2026', clases:27 },
+  { id:'7', grado:'2', grupo:'PRUEBA', materia:'Materia Actualizada', ciclo:'2025-2026', clases:0 },
+  { id:'8', grado:'2', grupo:'PRUEBA2', materia:'Grupo de Prueba', ciclo:'2025-2026', clases:0 },
+];
+
+function renderGrupos(list) {
+  const c = document.getElementById('grupos-container');
+  document.getElementById('grupo-count').textContent = list.length + ' grupos';
+  c.innerHTML = list.map(g => `
+    <div class="grupo-card" onclick="irADashboard('${g.id}')">
+      <div class="corner"></div>
+      <div class="grado-label">${g.grado}°${g.grupo}</div>
+      <div class="materia-row">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path d="M7 1L1 4v1l6 3 6-3V4L7 1zM2 7.5v3l5 2.5 5-2.5v-3L7 10 2 7.5z"/></svg>
+        ${g.materia}
+      </div>
+      <div class="info-rows">
+        <div class="info-row">
+          <svg viewBox="0 0 14 14" fill="currentColor"><rect x="1" y="2" width="12" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5 1v2M9 1v2M1 6h12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Ciclo: ${g.ciclo}
+        </div>
+        <div class="info-row">
+          <svg viewBox="0 0 14 14" fill="currentColor"><rect x="1" y="2" width="12" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M4 9h6M4 6h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Clases impartidas: <strong style="color:var(--t1)">${g.clases}</strong>
+        </div>
+      </div>
+      <div class="nivel-badge">
+        <svg viewBox="0 0 12 12" fill="currentColor"><circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" stroke-width="1"/><path d="M6 3v3l2 1.5" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+        Secundaria técnica #50
+      </div>
+      <div class="card-arrow">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round"><path d="M2 6h8M6 2l4 4-4 4"/></svg>
+      </div>
+    </div>
+  `).join('');
+}
+
+function irADashboard(id) {
+  window.location.href = `Control de Aula - Dashboard.html?grupo=${id}`;
+}
+
+function exportarPuntos() {
+  alert('Descargando respaldo XP/HP...');
+}
+
+// Tweaks
+function setAccent(v) {
+  const map = { cyan: '#00e5ff', purple: '#a855f7', gold: '#fbbf24' };
+  document.documentElement.style.setProperty('--cyan', map[v]);
+  document.querySelectorAll('[data-key="accent"]').forEach(b => b.classList.toggle('active', b.textContent.toLowerCase() === v));
+  window.parent.postMessage({type:'__edit_mode_set_keys', edits:{accent:v}},'*');
+}
+function setCols(v) {
+  document.querySelector('.grupos-grid').style.gridTemplateColumns = `repeat(auto-fill, minmax(${v}, 1fr))`;
+  document.querySelectorAll('[data-key="cols"]').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  window.parent.postMessage({type:'__edit_mode_set_keys', edits:{cols:v}},'*');
+}
+
+window.addEventListener('message', e => {
+  if(e.data.type === '__activate_edit_mode') document.getElementById('tweaks-panel').style.display = 'block';
+  if(e.data.type === '__deactivate_edit_mode') document.getElementById('tweaks-panel').style.display = 'none';
+});
+window.parent.postMessage({type:'__edit_mode_available'},'*');
+
+// Apply saved tweaks
+const t = TWEAK_DEFAULTS;
+if(t.accent !== 'cyan') setAccent(t.accent);
+
+renderGrupos(grupos);
+</script>
+</body>
+</html>
