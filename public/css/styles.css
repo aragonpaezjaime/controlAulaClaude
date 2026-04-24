@@ -251,6 +251,7 @@ body::after {
 }
 
 .logo-hex svg { width: 40px; height: 40px; }
+.logo-hex img { width: 56px; height: 56px; filter: brightness(0) invert(1) sepia(1) saturate(5) hue-rotate(155deg); }
 
 .logo-ring {
   width: 60px; height: 60px; flex-shrink: 0; border-radius: 50%;
@@ -262,6 +263,7 @@ body::after {
 }
 
 .logo-ring svg { width: 32px; height: 32px; }
+.logo-ring img { width: 46px; height: 46px; filter: brightness(0) invert(1) sepia(1) saturate(5) hue-rotate(155deg); }
 
 @keyframes logoPulse {
   0%,100% { box-shadow: 0 0 20px rgba(0,229,255,0.25), inset 0 0 20px rgba(0,229,255,0.05); }
