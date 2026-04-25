@@ -74,6 +74,7 @@ const importarRoutes = require('./routes/importarRoutes');
 const estudianteRoutes = require('./routes/estudianteRoutes');
 const progresoRoutes = require('./routes/progresoRoutes');
 const salidaRoutes = require('./routes/salidaRoutes');
+const analiticasRoutes = require('./routes/analiticasRoutes');
 
 // Montar las rutas en la aplicación
 app.use('/api/grupos', grupoRoutes);
@@ -87,6 +88,7 @@ app.use('/api/importar', importarRoutes);
 app.use('/api/estudiante', estudianteRoutes);
 app.use('/api/progreso', progresoRoutes);
 app.use('/api/salidas', salidaRoutes);
+app.use('/api/analiticas', analiticasRoutes);
 
 // ============================================
 // MANEJO DE ERRORES
