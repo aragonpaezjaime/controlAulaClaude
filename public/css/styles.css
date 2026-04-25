@@ -106,6 +106,7 @@ body::before {
     transparent 70%
   );
   animation: shine 3s infinite;
+  pointer-events: none;
 }
 
 @keyframes shine {
