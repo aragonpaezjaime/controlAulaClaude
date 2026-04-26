@@ -164,6 +164,12 @@
             border: 1px solid #ef4444;
         }
 
+        .badge-calificacion {
+            background: rgba(168, 85, 247, 0.2);
+            color: #c084fc;
+            border: 1px solid #a855f7;
+        }
+
         .badge-asistencia {
             background: rgba(16, 185, 129, 0.2);
             color: #34d399;
@@ -232,8 +238,9 @@
                     <label class="filtro-label">Tipo de Evento</label>
                     <select id="filtro-tipo" class="filtro-select">
                         <option value="">Todos</option>
-                        <option value="salida">Salidas</option>
-                        <option value="disciplinario">Disciplinarios</option>
+                        <option value="Salida">Salidas</option>
+                        <option value="Disciplinario">Disciplinarios</option>
+                        <option value="CalificacionActividad">Calificaciones</option>
                     </select>
                 </div>
 
@@ -279,6 +286,10 @@
             <div class="estadistica-card">
                 <div class="estadistica-valor" id="stat-disciplinarios" style="color: #f87171;">0</div>
                 <div class="estadistica-label">Disciplinarios</div>
+            </div>
+            <div class="estadistica-card">
+                <div class="estadistica-valor" id="stat-calificaciones" style="color: #c084fc;">0</div>
+                <div class="estadistica-label">Calificaciones</div>
             </div>
         </div>
 
@@ -409,9 +420,16 @@
                     minute: '2-digit'
                 });
 
-                const tipoBadge = evento.tipoEvento === 'Salida'
-                    ? '<span class="badge badge-salida">🚪 Salida</span>'
-                    : '<span class="badge badge-disciplinario">⚠️ Disciplina</span>';
+                let tipoBadge;
+                if (evento.tipoEvento === 'Salida') {
+                    tipoBadge = '<span class="badge badge-salida">🚪 Salida</span>';
+                } else if (evento.tipoEvento === 'CalificacionActividad') {
+                    tipoBadge = '<span class="badge badge-calificacion">📝 Calificación</span>';
+                } else if (evento.tipoEvento === 'Disciplinario') {
+                    tipoBadge = '<span class="badge badge-disciplinario">⚠️ Disciplina</span>';
+                } else {
+                    tipoBadge = `<span class="badge">${evento.tipoEvento || 'Otro'}</span>`;
+                }
 
                 let detalles = '';
                 if (evento.tipoEvento === 'Salida') {
@@ -422,6 +440,10 @@
                     const tipo = evento.tipoDisciplina || 'N/A';
                     const puntos = evento.puntosDescontados || 0;
                     detalles = `${tipo} (-${puntos} HP)`;
+                } else if (evento.tipoEvento === 'CalificacionActividad') {
+                    const cal = evento.calificacion != null ? evento.calificacion : '-';
+                    const xp = evento.xpGanado || 0;
+                    detalles = `Cal: ${cal} (+${xp} XP)`;
                 }
 
                 const observaciones = evento.observaciones || evento.descripcion || '-';
@@ -455,6 +477,7 @@
             document.getElementById('stat-total').textContent = stats.total || 0;
             document.getElementById('stat-salidas').textContent = stats.salidas || 0;
             document.getElementById('stat-disciplinarios').textContent = stats.disciplinarios || 0;
+            document.getElementById('stat-calificaciones').textContent = stats.calificaciones || 0;
 
             document.getElementById('estadisticas-container').style.display = 'grid';
         }

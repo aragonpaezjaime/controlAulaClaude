@@ -500,7 +500,8 @@ const obtenerHistorial = async (req, res) => {
     const estadisticas = {
       total: eventos.length,
       salidas: eventos.filter(e => e.tipoEvento === 'Salida').length,
-      disciplinarios: eventos.filter(e => e.tipoEvento === 'Disciplinario').length
+      disciplinarios: eventos.filter(e => e.tipoEvento === 'Disciplinario').length,
+      calificaciones: eventos.filter(e => e.tipoEvento === 'CalificacionActividad').length
     };
 
     res.status(200).json({
