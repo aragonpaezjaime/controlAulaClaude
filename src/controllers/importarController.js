@@ -1,15 +1,20 @@
 const Alumno = require('../models/Alumno');
-const Ajuste = require('../models/Ajuste');
+const Actividad = require('../models/Actividad');
+const { EventoActividad } = require('../models/Evento');
+const { calcularXP } = require('./actividadController');
 const fs = require('fs');
 const csv = require('csv-parser');
 
 /**
  * Importar puntos XP desde archivo CSV de Plickers
  * POST /api/importar/plickers
+ *
+ * Crea una Actividad formal y calificaciones por alumno,
+ * integrándose con el sistema de actividades existente.
+ * Las calificaciones se pueden editar después como cualquier otra actividad.
  */
 exports.importarPlickers = async (req, res) => {
     try {
-        // Verificar que se haya subido un archivo
         if (!req.file) {
             return res.status(400).json({
                 success: false,
@@ -17,7 +22,6 @@ exports.importarPlickers = async (req, res) => {
             });
         }
 
-        // Verificar que se hayan proporcionado los puntos totales
         const puntosTotales = parseInt(req.body.puntosTotales, 10);
         if (!puntosTotales || isNaN(puntosTotales) || puntosTotales <= 0) {
             return res.status(400).json({
@@ -26,13 +30,19 @@ exports.importarPlickers = async (req, res) => {
             });
         }
 
-        // Capturar comentario opcional para los alumnos
-        const comentario = req.body.comentario ? req.body.comentario.trim() : null;
-
-        console.log(`📊 Importando Plickers - Actividad vale: ${puntosTotales} puntos`);
-        if (comentario) {
-            console.log(`💬 Comentario: "${comentario}"`);
+        const grupoId = req.body.grupoId;
+        if (!grupoId) {
+            return res.status(400).json({
+                success: false,
+                mensaje: 'Se requiere el ID del grupo'
+            });
         }
+
+        const comentario = req.body.comentario ? req.body.comentario.trim() : null;
+        const fechaHoy = new Date().toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        const tituloActividad = comentario ? `Plickers - ${comentario}` : `Plickers ${fechaHoy}`;
+
+        console.log(`📊 Importando Plickers - Actividad: "${tituloActividad}" (${puntosTotales} pts)`);
 
         const filePath = req.file.path;
         const resultados = {
@@ -41,7 +51,8 @@ exports.importarPlickers = async (req, res) => {
             errores: 0,
             noEncontrados: [],
             detalles: [],
-            puntosTotales: puntosTotales
+            puntosTotales: puntosTotales,
+            actividadTitulo: tituloActividad
         };
 
         const rows = [];
@@ -50,9 +61,9 @@ exports.importarPlickers = async (req, res) => {
         await new Promise((resolve, reject) => {
             fs.createReadStream(filePath, { encoding: 'utf8' })
                 .pipe(csv({
-                    skipLines: 6, // Saltar las primeras 6 líneas de metadatos
-                    headers: false, // No usar la primera línea como encabezados (ya la saltamos)
-                    mapHeaders: ({ index }) => index.toString() // Usar índices numéricos como claves
+                    skipLines: 6,
+                    headers: false,
+                    mapHeaders: ({ index }) => index.toString()
                 }))
                 .on('data', (row) => {
                     rows.push(row);
@@ -63,17 +74,42 @@ exports.importarPlickers = async (req, res) => {
 
         console.log(`📊 Total de filas leídas: ${rows.length}`);
 
+        // Crear la Actividad formal
+        const actividad = await Actividad.create({
+            titulo: tituloActividad,
+            descripcion: `Importación automática desde Plickers.${comentario ? ' ' + comentario : ''}`,
+            grupo: grupoId,
+            puntosMaximos: puntosTotales,
+            fecha: new Date()
+        });
+
+        console.log(`✅ Actividad creada: ${actividad._id} - "${tituloActividad}"`);
+        resultados.actividadId = actividad._id;
+
+        // Normalizar texto para búsqueda (quitar acentos y convertir a minúsculas)
+        const normalizarTexto = (texto) => {
+            return texto
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '');
+        };
+
+        // Cargar alumnos del grupo una sola vez
+        const alumnosGrupo = await Alumno.find({ grupo: grupoId });
+        const mapaAlumnos = new Map();
+        for (const alumno of alumnosGrupo) {
+            mapaAlumnos.set(normalizarTexto(alumno.nombreCompleto), alumno);
+        }
+
         // Procesar cada fila
         for (const row of rows) {
             try {
                 resultados.procesados++;
 
-                // Extraer datos (índices como strings: '0', '1', '2', '3')
                 const firstName = (row['1'] || '').trim();
                 const lastName = (row['2'] || '').trim();
                 const scoreRaw = (row['3'] || '').trim();
 
-                // Validar que tengamos nombre y apellido
                 if (!firstName || !lastName) {
                     resultados.errores++;
                     resultados.detalles.push({
@@ -84,90 +120,56 @@ exports.importarPlickers = async (req, res) => {
                     continue;
                 }
 
-                // Limpiar el score (porcentaje)
+                // Parsear porcentaje
                 let scorePorcentaje = 0;
-                if (scoreRaw === '-' || scoreRaw === '') {
-                    scorePorcentaje = 0;
-                } else {
-                    // Eliminar el símbolo % y convertir a número
+                if (scoreRaw !== '-' && scoreRaw !== '') {
                     const scoreStr = scoreRaw.replace('%', '');
                     scorePorcentaje = parseInt(scoreStr, 10);
-
-                    if (isNaN(scorePorcentaje)) {
-                        scorePorcentaje = 0;
-                    }
+                    if (isNaN(scorePorcentaje)) scorePorcentaje = 0;
                 }
 
-                // 🎯 CALCULAR PUNTOS XP CON MULTIPLICADOR
-                // Fórmula: puntosTotales × (porcentaje / 100)
-                // Ejemplo: 20 puntos × (80% / 100) = 16 puntos XP
-                const puntosXP = Math.round(puntosTotales * (scorePorcentaje / 100));
+                // Convertir porcentaje a calificación escala 0-10
+                const calificacion = Math.round((scorePorcentaje / 10)) / 1; // ej: 80% → 8, 75% → 8, 33% → 3
+                const calificacionDecimal = scorePorcentaje / 10; // 80% → 8.0, 75% → 7.5
 
-                // Construir nombre completo para búsqueda
+                // Calcular XP usando la misma fórmula que el sistema de actividades
+                const xpGanado = calcularXP(calificacionDecimal, puntosTotales);
+
                 const nombreCompleto = `${firstName} ${lastName}`;
-
-                console.log(`🔍 Buscando alumno: "${nombreCompleto}" | Score: ${scorePorcentaje}% | XP a sumar: ${puntosXP}`);
-
-                // Normalizar texto para búsqueda (quitar acentos y convertir a minúsculas)
-                const normalizarTexto = (texto) => {
-                    return texto
-                        .toLowerCase()
-                        .normalize('NFD')
-                        .replace(/[\u0300-\u036f]/g, '');
-                };
-
                 const nombreNormalizado = normalizarTexto(nombreCompleto);
 
-                // Buscar alumno en la BD
-                const todosAlumnos = await Alumno.find({});
-                let alumnoEncontrado = null;
+                console.log(`🔍 ${nombreCompleto} | ${scorePorcentaje}% → cal: ${calificacionDecimal} → XP: ${xpGanado}`);
 
-                // Buscar coincidencia exacta normalizada
-                for (const alumno of todosAlumnos) {
-                    const nombreAlumnoBD = normalizarTexto(alumno.nombreCompleto);
-                    if (nombreAlumnoBD === nombreNormalizado) {
-                        alumnoEncontrado = alumno;
-                        break;
-                    }
-                }
+                // Buscar en alumnos del grupo
+                const alumno = mapaAlumnos.get(nombreNormalizado);
 
-                if (!alumnoEncontrado) {
+                if (!alumno) {
                     resultados.noEncontrados.push({
                         nombre: nombreCompleto,
                         score: scorePorcentaje,
-                        puntosXP: puntosXP
+                        puntosXP: xpGanado
                     });
                     console.log(`❌ No encontrado: ${nombreCompleto}`);
                     continue;
                 }
 
-                // Actualizar XP del alumno
-                const xpAnterior = alumnoEncontrado.xp;
-                alumnoEncontrado.xp += puntosXP;
-
-                // Asegurar que no exceda 10,000
-                if (alumnoEncontrado.xp > 10000) {
-                    alumnoEncontrado.xp = 10000;
-                }
-
-                await alumnoEncontrado.save();
-
-                // Crear registro en ajustes (historial)
-                await Ajuste.create({
-                    alumno: alumnoEncontrado._id,
-                    tipo: 'xp',
-                    cantidad: puntosXP,
-                    motivo: 'Plickers',
-                    observaciones: `Importación automática desde Plickers. Score: ${scoreRaw} de actividad de ${puntosTotales} puntos`,
-                    comentarioAlumno: comentario || `Actividad Plickers: ${scoreRaw}`,
-                    visibleParaAlumno: true,
-                    valorAnterior: xpAnterior,
-                    valorDespues: alumnoEncontrado.xp,
+                // Crear EventoActividad (CalificacionActividad)
+                await EventoActividad.create({
+                    alumno: alumno._id,
+                    actividad: actividad._id,
+                    calificacion: calificacionDecimal,
+                    xpGanado: xpGanado,
+                    feedback: `Plickers: ${scoreRaw}`,
                     fecha: new Date()
                 });
 
+                // Actualizar XP del alumno
+                const xpAnterior = alumno.xp;
+                alumno.xp = Math.min(alumno.xp + xpGanado, 10000);
+                await alumno.save();
+
                 resultados.actualizados++;
-                console.log(`✅ Actualizado: ${nombreCompleto} | ${xpAnterior} → ${alumnoEncontrado.xp} XP (+${puntosXP})`);
+                console.log(`✅ ${nombreCompleto} | ${xpAnterior} → ${alumno.xp} XP (+${xpGanado})`);
 
             } catch (error) {
                 resultados.errores++;
@@ -176,14 +178,13 @@ exports.importarPlickers = async (req, res) => {
                     error: error.message,
                     datos: row
                 });
-                console.error(`❌ Error procesando fila ${resultados.procesados}:`, error.message);
+                console.error(`❌ Error fila ${resultados.procesados}:`, error.message);
             }
         }
 
-        // Eliminar el archivo temporal
+        // Eliminar archivo temporal
         fs.unlinkSync(filePath);
 
-        // Responder con resumen
         res.json({
             success: true,
             mensaje: `Importación completada: ${resultados.actualizados} alumnos actualizados`,
@@ -193,13 +194,8 @@ exports.importarPlickers = async (req, res) => {
     } catch (error) {
         console.error('Error en importarPlickers:', error);
 
-        // Intentar eliminar el archivo temporal si existe
         if (req.file && req.file.path) {
-            try {
-                fs.unlinkSync(req.file.path);
-            } catch (e) {
-                // Ignorar error al eliminar
-            }
+            try { fs.unlinkSync(req.file.path); } catch (e) {}
         }
 
         res.status(500).json({

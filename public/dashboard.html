@@ -2007,6 +2007,7 @@
                 const formData = new FormData();
                 formData.append('archivo', archivo);
                 formData.append('puntosTotales', puntosTotalesActividad);
+                formData.append('grupoId', new URLSearchParams(window.location.search).get('grupo'));
 
                 // Agregar comentario si existe
                 if (comentarioActividad) {
@@ -2031,11 +2032,12 @@
                 if (data.success) {
                     // Mostrar resumen detallado
                     let mensaje = `✅ Importación completada:\n\n`;
-                    mensaje += `🎯 Actividad: ${data.datos.puntosTotales} puntos totales\n`;
+                    mensaje += `📋 Actividad creada: "${data.datos.actividadTitulo}"\n`;
+                    mensaje += `🎯 Puntos: ${data.datos.puntosTotales}\n`;
 
                     // Mostrar comentario si existe
                     if (comentarioActividad) {
-                        mensaje += `💬 Comentario: "${comentarioActividad}"\n`;
+                        mensaje += `💬 ${comentarioActividad}\n`;
                     }
 
                     mensaje += `📊 Procesados: ${data.datos.procesados}\n`;
