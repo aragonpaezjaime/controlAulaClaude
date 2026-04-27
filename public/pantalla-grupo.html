@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pantalla de Grupo</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@400;600;700;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #0a0e1a;
+            --card: #111827;
+            --border: #1e293b;
+            --text: #e2e8f0;
+            --text-dim: #94a3b8;
+            --gold: #fbbf24;
+            --silver: #94a3b8;
+            --bronze: #d97706;
+            --purple: #a855f7;
+            --blue: #3b82f6;
+            --green: #10b981;
+            --red: #ef4444;
+            --cyan: #06b6d4;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            cursor: none;
+        }
+
+        /* Layout principal: header + 3 columnas */
+        .pantalla {
+            display: grid;
+            grid-template-rows: auto 1fr;
+            height: 100vh;
+            padding: 16px 24px;
+            gap: 16px;
+        }
+
+        /* === HEADER === */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .header-grupo {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .grupo-nombre {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--purple), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .grupo-materia {
+            font-size: 1rem;
+            color: var(--text-dim);
+            font-weight: 600;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .header-stat {
+            text-align: center;
+        }
+
+        .header-stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .header-stat-label {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .header-fecha {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        /* === CONTENIDO === */
+        .contenido {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+            min-height: 0;
+        }
+
+        /* === CARDS === */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-dim);
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        /* === COLUMNA IZQUIERDA: PODIO + RANKING === */
+        .col-izq {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Podio top 3 */
+        .podio {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 12px;
+            padding: 8px 0 0;
+        }
+
+        .podio-lugar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .podio-nombre {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-align: center;
+            max-width: 120px;
+            line-height: 1.2;
+        }
+
+        .podio-xp {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .podio-barra {
+            width: 80px;
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: rgba(0,0,0,0.4);
+        }
+
+        .podio-1 .podio-barra {
+            height: 100px;
+            background: linear-gradient(180deg, var(--gold), #b8860b);
+        }
+        .podio-1 .podio-xp { color: var(--gold); }
+
+        .podio-2 .podio-barra {
+            height: 75px;
+            background: linear-gradient(180deg, var(--silver), #64748b);
+        }
+        .podio-2 .podio-xp { color: var(--silver); }
+
+        .podio-3 .podio-barra {
+            height: 55px;
+            background: linear-gradient(180deg, var(--bronze), #92400e);
+        }
+        .podio-3 .podio-xp { color: var(--bronze); }
+
+        /* Ranking 4-10 */
+        .ranking-lista {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            overflow: hidden;
+        }
+
+        .ranking-fila {
+            display: grid;
+            grid-template-columns: 28px 1fr auto;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 8px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.02);
+        }
+
+        .ranking-pos {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            text-align: center;
+        }
+
+        .ranking-nombre {
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ranking-xp {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--purple);
+        }
+
+        /* === COLUMNA CENTRAL: SALUD + REFLEXION === */
+        .col-centro {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* Gauge HP */
+        .hp-gauge {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            gap: 8px;
+        }
+
+        .hp-circulo {
+            position: relative;
+            width: 160px;
+            height: 160px;
+        }
+
+        .hp-circulo svg {
+            transform: rotate(-90deg);
+            width: 160px;
+            height: 160px;
+        }
+
+        .hp-circulo-bg {
+            fill: none;
+            stroke: var(--border);
+            stroke-width: 12;
+        }
+
+        .hp-circulo-fill {
+            fill: none;
+            stroke-width: 12;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s ease, stroke 0.5s ease;
+        }
+
+        .hp-valor {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+        }
+
+        .hp-label {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Datos de reflexion */
+        .reflexion-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .reflexion-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+
+        .reflexion-icon {
+            font-size: 1.4rem;
+        }
+
+        .reflexion-dato {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .reflexion-texto {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        .reflexion-warning {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--red);
+        }
+        .reflexion-warning .reflexion-dato { color: var(--red); }
+
+        .reflexion-info {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: var(--blue);
+        }
+        .reflexion-info .reflexion-dato { color: var(--blue); }
+
+        .reflexion-success {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: var(--green);
+        }
+        .reflexion-success .reflexion-dato { color: var(--green); }
+
+        .reflexion-neutral {
+            background: rgba(168, 85, 247, 0.1);
+            border-color: var(--purple);
+        }
+        .reflexion-neutral .reflexion-dato { color: var(--purple); }
+
+        /* === COLUMNA DERECHA: ACTIVIDADES === */
+        .col-der {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .actividad-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .actividad-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .actividad-titulo {
+            font-size: 0.8rem;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 200px;
+        }
+
+        .actividad-conteo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .actividad-barra-bg {
+            width: 100%;
+            height: 18px;
+            background: var(--border);
+            border-radius: 9px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .actividad-barra-fill {
+            height: 100%;
+            border-radius: 9px;
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 6px;
+            font-size: 0.65rem;
+            font-weight: 700;
+            min-width: 30px;
+        }
+
+        .barra-alta { background: linear-gradient(90deg, #059669, var(--green)); }
+        .barra-media { background: linear-gradient(90deg, #d97706, var(--gold)); }
+        .barra-baja { background: linear-gradient(90deg, #b91c1c, var(--red)); }
+
+        /* Asistencia */
+        .asistencia-resumen {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .asistencia-stat {
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.02);
+        }
+
+        .asistencia-stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        .asistencia-stat-label {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: var(--purple);
+        }
+
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        .loading { animation: pulse 1.5s infinite; }
+
+        /* Animacion de entrada */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card { animation: slideUp 0.5s ease forwards; }
+        .card:nth-child(2) { animation-delay: 0.1s; }
+        .card:nth-child(3) { animation-delay: 0.2s; }
+
+        /* Fullscreen button (visible solo on hover) */
+        .btn-fullscreen {
+            position: fixed;
+            top: 8px;
+            right: 8px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: var(--text-dim);
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 10;
+        }
+        body:hover .btn-fullscreen { opacity: 1; cursor: default; }
+        body:hover { cursor: default; }
+        .btn-fullscreen:hover { background: rgba(255,255,255,0.2); cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div id="loading" class="loading">Cargando datos del grupo...</div>
+
+    <button class="btn-fullscreen" onclick="toggleFullscreen()" title="Pantalla completa">
+        <span id="fs-icon">&#x26F6;</span>
+    </button>
+
+    <div class="pantalla" id="pantalla" style="display:none;">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-grupo">
+                <div class="grupo-nombre" id="grupo-nombre">--</div>
+                <div class="grupo-materia" id="grupo-materia"></div>
+            </div>
+            <div class="header-stats">
+                <div class="header-stat">
+                    <div class="header-stat-value" style="color: var(--purple);" id="stat-xp-promedio">0</div>
+                    <div class="header-stat-label">XP Promedio</div>
+                </div>
+                <div class="header-stat">
+                    <div class="header-stat-value" style="color: var(--green);" id="stat-total-alumnos">0</div>
+                    <div class="header-stat-label">Alumnos</div>
+                </div>
+                <div class="header-stat">
+                    <div class="header-stat-value" style="color: var(--cyan);" id="stat-sesiones">0</div>
+                    <div class="header-stat-label">Sesiones</div>
+                </div>
+            </div>
+            <div class="header-fecha" id="header-fecha"></div>
+        </div>
+
+        <!-- Contenido 3 columnas -->
+        <div class="contenido">
+            <!-- COLUMNA IZQUIERDA: Ranking -->
+            <div class="col-izq">
+                <div class="card" style="flex: 0 0 auto;">
+                    <div class="card-title">Top 3 XP</div>
+                    <div class="card-body">
+                        <div class="podio" id="podio"></div>
+                    </div>
+                </div>
+                <div class="card" style="flex: 1;">
+                    <div class="card-title">Ranking 4 - 10</div>
+                    <div class="card-body">
+                        <div class="ranking-lista" id="ranking-lista"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMNA CENTRAL: Salud + Reflexion -->
+            <div class="col-centro">
+                <div class="card">
+                    <div class="card-title">Salud del Grupo</div>
+                    <div class="card-body">
+                        <div class="hp-gauge">
+                            <div class="hp-circulo">
+                                <svg viewBox="0 0 160 160">
+                                    <circle class="hp-circulo-bg" cx="80" cy="80" r="68"/>
+                                    <circle class="hp-circulo-fill" id="hp-arc" cx="80" cy="80" r="68"
+                                        stroke-dasharray="427.26" stroke-dashoffset="427.26"/>
+                                </svg>
+                                <div class="hp-valor" id="hp-valor">--</div>
+                            </div>
+                            <div class="hp-label">HP Promedio</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card" style="flex: 1;">
+                    <div class="card-title">Datos para Reflexionar</div>
+                    <div class="card-body">
+                        <div class="reflexion-lista" id="reflexion-lista"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA: Actividades + Asistencia -->
+            <div class="col-der">
+                <div class="card" style="flex: 1;">
+                    <div class="card-title">Avance en Actividades</div>
+                    <div class="card-body" id="actividades-lista" style="gap: 10px; overflow-y: auto;"></div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Asistencia</div>
+                    <div class="card-body">
+                        <div class="asistencia-resumen" id="asistencia-resumen"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+        const grupoId = new URLSearchParams(window.location.search).get('grupo');
+
+        if (!grupoId) {
+            document.getElementById('loading').textContent = 'Error: No se especificó grupo';
+        }
+
+        // === CARGA DE DATOS ===
+        async function cargarTodo() {
+            try {
+                // Rango de asistencia: inicio del ciclo escolar hasta hoy
+                const inicioSemestre = '2025-08-18';
+                const hoy = new Date().toISOString().split('T')[0];
+
+                const [grupoRes, rankingRes, actividadesRes, asistenciaRes] = await Promise.all([
+                    fetch(`${API_URL}/grupos/${grupoId}`),
+                    fetch(`${API_URL}/xp/grupo/${grupoId}/ranking`),
+                    fetch(`${API_URL}/actividades/grupo/${grupoId}`),
+                    fetch(`${API_URL}/asistencia/grupo/${grupoId}/tabla?fechaInicio=${inicioSemestre}&fechaFin=${hoy}`)
+                ]);
+
+                const [grupoData, rankingData, actividadesData, asistenciaData] = await Promise.all([
+                    grupoRes.json(), rankingRes.json(), actividadesRes.json(), asistenciaRes.json()
+                ]);
+
+                // Info del grupo
+                if (grupoData.success) {
+                    const g = grupoData.data;
+                    document.getElementById('grupo-nombre').textContent = `${g.grado}° ${g.grupo}`;
+                    document.getElementById('grupo-materia').textContent = g.nivel || '';
+                    document.getElementById('stat-sesiones').textContent = g.sesiones || 0;
+                }
+
+                // Fecha
+                document.getElementById('header-fecha').textContent = new Date().toLocaleDateString('es-MX', {
+                    weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+                });
+
+                // Ranking y stats
+                if (rankingData.success) {
+                    const stats = rankingData.estadisticas;
+                    document.getElementById('stat-xp-promedio').textContent = stats.xpPromedio.toLocaleString();
+                    document.getElementById('stat-total-alumnos').textContent = stats.totalAlumnos;
+
+                    renderPodio(rankingData.data.slice(0, 3));
+                    renderRanking(rankingData.data.slice(3, 10));
+                    renderHP(stats.hpPromedio);
+                    renderReflexion(rankingData.data, stats);
+                }
+
+                // Actividades
+                if (actividadesData.success && actividadesData.data.length > 0) {
+                    await renderActividades(actividadesData.data, rankingData.estadisticas.totalAlumnos);
+                } else {
+                    document.getElementById('actividades-lista').innerHTML =
+                        '<div style="text-align:center;color:var(--text-dim);padding:20px;">Sin actividades registradas</div>';
+                }
+
+                // Asistencia
+                if (asistenciaData.success) {
+                    renderAsistencia(asistenciaData);
+                }
+
+                // Mostrar
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('pantalla').style.display = 'grid';
+
+            } catch (error) {
+                console.error('Error cargando datos:', error);
+                document.getElementById('loading').textContent = 'Error al cargar datos';
+            }
+        }
+
+        // === PODIO TOP 3 ===
+        function renderPodio(top3) {
+            const podio = document.getElementById('podio');
+            if (top3.length === 0) {
+                podio.innerHTML = '<div style="color:var(--text-dim)">Sin datos</div>';
+                return;
+            }
+
+            // Orden visual: 2do, 1ro, 3ro
+            const orden = [top3[1], top3[0], top3[2]].filter(Boolean);
+            const clases = top3.length >= 3 ? ['podio-2', 'podio-1', 'podio-3'] :
+                           top3.length === 2 ? ['podio-2', 'podio-1'] : ['podio-1'];
+            const nums = top3.length >= 3 ? [2, 1, 3] : top3.length === 2 ? [2, 1] : [1];
+
+            podio.innerHTML = orden.map((a, i) => `
+                <div class="podio-lugar ${clases[i]}">
+                    <div class="podio-nombre">${a.nombreCompleto.split(' ').slice(0, 2).join(' ')}</div>
+                    <div class="podio-xp">${a.xp.toLocaleString()} XP</div>
+                    <div class="podio-barra">${nums[i]}</div>
+                </div>
+            `).join('');
+        }
+
+        // === RANKING 4-10 ===
+        function renderRanking(lista) {
+            const el = document.getElementById('ranking-lista');
+            if (lista.length === 0) {
+                el.innerHTML = '<div style="color:var(--text-dim);text-align:center;padding:10px;">-</div>';
+                return;
+            }
+
+            el.innerHTML = lista.map(a => `
+                <div class="ranking-fila">
+                    <span class="ranking-pos">${a.posicion}</span>
+                    <span class="ranking-nombre">${a.nombreCompleto}</span>
+                    <span class="ranking-xp">${a.xp.toLocaleString()}</span>
+                </div>
+            `).join('');
+        }
+
+        // === HP GAUGE ===
+        function renderHP(hp) {
+            const arc = document.getElementById('hp-arc');
+            const valor = document.getElementById('hp-valor');
+            const circunferencia = 2 * Math.PI * 68; // ~427.26
+            const offset = circunferencia * (1 - hp / 100);
+
+            // Color segun HP
+            let color;
+            if (hp >= 80) color = 'var(--green)';
+            else if (hp >= 50) color = 'var(--gold)';
+            else color = 'var(--red)';
+
+            arc.style.stroke = color;
+            valor.style.color = color;
+
+            // Animar
+            setTimeout(() => {
+                arc.style.strokeDashoffset = offset;
+                valor.textContent = hp + '%';
+            }, 300);
+        }
+
+        // === REFLEXION ===
+        function renderReflexion(ranking, stats) {
+            const el = document.getElementById('reflexion-lista');
+            const items = [];
+
+            // Alumnos con HP < 80
+            const hpBajo = ranking.filter(a => a.hp < 80).length;
+            if (hpBajo > 0) {
+                items.push({
+                    icon: '💔', dato: hpBajo,
+                    texto: `alumno${hpBajo > 1 ? 's' : ''} con HP menor a 80`,
+                    clase: 'reflexion-warning'
+                });
+            }
+
+            // Alumnos con 0 XP
+            const sinXP = ranking.filter(a => a.xp === 0).length;
+            if (sinXP > 0) {
+                items.push({
+                    icon: '⚠️', dato: sinXP,
+                    texto: `alumno${sinXP > 1 ? 's' : ''} con 0 puntos de XP`,
+                    clase: 'reflexion-warning'
+                });
+            }
+
+            // Alumnos con HP perfecto
+            const hpPerfecto = ranking.filter(a => a.hp === 100).length;
+            if (hpPerfecto > 0) {
+                items.push({
+                    icon: '💚', dato: hpPerfecto,
+                    texto: `alumno${hpPerfecto > 1 ? 's' : ''} con HP perfecto`,
+                    clase: 'reflexion-success'
+                });
+            }
+
+            // XP del grupo total
+            const xpTotal = ranking.reduce((sum, a) => sum + a.xp, 0);
+            items.push({
+                icon: '⚡', dato: xpTotal.toLocaleString(),
+                texto: 'XP total del grupo',
+                clase: 'reflexion-neutral'
+            });
+
+            // Diferencia entre primero y ultimo
+            if (ranking.length > 1) {
+                const diff = ranking[0].xp - ranking[ranking.length - 1].xp;
+                items.push({
+                    icon: '📊', dato: diff.toLocaleString(),
+                    texto: 'XP de diferencia entre 1ro y ultimo',
+                    clase: 'reflexion-info'
+                });
+            }
+
+            el.innerHTML = items.map(item => `
+                <div class="reflexion-item ${item.clase}">
+                    <span class="reflexion-icon">${item.icon}</span>
+                    <div>
+                        <div class="reflexion-dato">${item.dato}</div>
+                        <div class="reflexion-texto">${item.texto}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // === ACTIVIDADES ===
+        async function renderActividades(actividades, totalAlumnos) {
+            const el = document.getElementById('actividades-lista');
+
+            // Obtener estadisticas de cada actividad
+            const statsPromises = actividades.slice(0, 8).map(act =>
+                fetch(`${API_URL}/actividades/${act._id}/estadisticas`)
+                    .then(r => r.json())
+                    .catch(() => null)
+            );
+
+            const statsResults = await Promise.all(statsPromises);
+
+            el.innerHTML = actividades.slice(0, 8).map((act, i) => {
+                const stats = statsResults[i];
+                const calificados = stats?.success ? stats.data.totalCalificaciones : 0;
+                const pct = totalAlumnos > 0 ? Math.round((calificados / totalAlumnos) * 100) : 0;
+
+                let barraClase = 'barra-baja';
+                if (pct >= 70) barraClase = 'barra-alta';
+                else if (pct >= 40) barraClase = 'barra-media';
+
+                return `
+                    <div class="actividad-item">
+                        <div class="actividad-header">
+                            <span class="actividad-titulo">${act.titulo}</span>
+                            <span class="actividad-conteo">${calificados}/${totalAlumnos}</span>
+                        </div>
+                        <div class="actividad-barra-bg">
+                            <div class="actividad-barra-fill ${barraClase}"
+                                 style="width: ${Math.max(pct, 5)}%">
+                                ${pct}%
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // === ASISTENCIA ===
+        function renderAsistencia(data) {
+            const el = document.getElementById('asistencia-resumen');
+
+            if (!data.success || !data.data || data.data.length === 0) {
+                el.innerHTML = '<div style="text-align:center;color:var(--text-dim);grid-column:1/-1;">Sin datos de asistencia</div>';
+                return;
+            }
+
+            const alumnos = data.data;
+            const diasRegistrados = data.fechas ? data.fechas.length : 0;
+
+            // Calcular totales desde los resumenes por alumno
+            let totalPresentes = 0, totalAusentes = 0, totalRetardos = 0, totalRegistros = 0;
+            let alumnosAsistenciaPerfecta = 0;
+
+            alumnos.forEach(a => {
+                if (a.resumen) {
+                    totalPresentes += a.resumen.presente || 0;
+                    totalAusentes += a.resumen.ausente || 0;
+                    totalRetardos += a.resumen.retardo || 0;
+                    totalRegistros += a.resumen.total || 0;
+                    if (a.resumen.ausente === 0) alumnosAsistenciaPerfecta++;
+                }
+            });
+
+            const pctAsistencia = totalRegistros > 0
+                ? Math.round(((totalPresentes + totalRetardos) / totalRegistros) * 100)
+                : 0;
+
+            el.innerHTML = `
+                <div class="asistencia-stat">
+                    <div class="asistencia-stat-value" style="color: var(--green);">${pctAsistencia}%</div>
+                    <div class="asistencia-stat-label">Asistencia</div>
+                </div>
+                <div class="asistencia-stat">
+                    <div class="asistencia-stat-value" style="color: var(--cyan);">${diasRegistrados}</div>
+                    <div class="asistencia-stat-label">Listas Tomadas</div>
+                </div>
+                <div class="asistencia-stat">
+                    <div class="asistencia-stat-value" style="color: var(--red);">${totalAusentes}</div>
+                    <div class="asistencia-stat-label">Faltas Totales</div>
+                </div>
+                <div class="asistencia-stat">
+                    <div class="asistencia-stat-value" style="color: var(--gold);">${alumnosAsistenciaPerfecta}</div>
+                    <div class="asistencia-stat-label">Asist. Perfecta</div>
+                </div>
+            `;
+        }
+
+        // === FULLSCREEN ===
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // === INIT ===
+        cargarTodo();
+
+        // Auto-refresh cada 2 minutos
+        setInterval(cargarTodo, 120000);
+    </script>
+</body>
+</html>

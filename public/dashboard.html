@@ -868,6 +868,9 @@
                 <button class="back-button" onclick="abrirUtilidades()" style="background: linear-gradient(135deg, #f97316, #ea580c); color: white; border-color: #f97316;">
                     🎲 Utilidades
                 </button>
+                <button class="back-button" onclick="abrirPantallaGrupo()" style="background: linear-gradient(135deg, #06b6d4, #0e7490); color: white; border-color: #06b6d4;">
+                    📺 Pantalla Grupo
+                </button>
                 <!-- Botón de cambio de vista -->
                 <div style="margin-left: auto; display: flex; gap: 5px; background: var(--card-bg); padding: 5px; border-radius: 12px; border: 2px solid var(--card-border);">
                     <button id="btn-view-grid" class="view-toggle-btn active" onclick="cambiarVista('grid')" title="Vista de Cuadrícula">
@@ -1821,6 +1824,10 @@
 
         function abrirUtilidades() {
             window.location.href = `/ruleta-aula/index.html?grupo=${grupoId}`;
+        }
+
+        function abrirPantallaGrupo() {
+            window.open(`/pantalla-grupo.html?grupo=${grupoId}`, '_blank');
         }
 
         // ============================================
