@@ -236,3 +236,53 @@ controlAulaClaude/
 ```bash
 mongorestore --gzip --archive=/home/jaime/backups/control-aula/<archivo>.gz --db=control-aula --drop
 ```
+
+---
+
+## PENDIENTE: Monitor de Módulos (monitor-clase.js)
+
+**Fecha:** 2026-05-02
+**Estado:** Pendiente — plan aprobado, falta horario semanal del usuario para configurar
+**Plan completo:** `/home/jaime/.claude/plans/cached-snuggling-wolf.md`
+
+### Qué hace
+Servicio Node.js que corre en background junto con el servidor y:
+1. Cada 60s lee un archivo de horarios (`scripts/monitor-config.json`) y determina si el docente está en un módulo de clase
+2. Si un módulo inició hace >3 min y no se ha tomado lista → `notify-send` sugiriendo tomar asistencia
+3. Si faltan 5 min para terminar el módulo → `notify-send` recordando cerrar clase y apagar equipo
+
+### Archivos a crear
+- `scripts/monitor-clase.js` — servicio principal (loop cada 60s)
+- `scripts/monitor-config.json` — horarios manuales + configuración
+
+### Estructura del config
+```json
+{
+  "horarios": [
+    { "grupoId": "<mongoId>", "nombre": "Física 2°A", "dia": "Lunes", "horaInicio": "07:00", "horaFin": "07:50" }
+  ],
+  "minutosAntesAviso": 5,
+  "minutosEsperaLista": 3,
+  "cierreAutomatico": false
+}
+```
+
+### Lógica del monitor
+1. `cargarHorarios()` → lee config, filtra por día actual
+2. `determinarModuloActual(horariosHoy)` → compara hora actual vs rangos → `{ modulo, minutosTranscurridos, minutosRestantes }` o null
+3. `verificarAsistencia(grupoId, fecha)` → `GET /api/asistencia/grupo/:grupoId?fecha=HOY` → si array vacío, no hay lista
+4. Notificaciones vía `child_process.exec('notify-send ...')` — guardar en memoria cuáles ya se enviaron para no spamear
+5. Si `cierreAutomatico: true`, al terminar módulo llamar `POST /api/salidas/cerrar-grupo/:grupoId` y `POST /api/grupos/:id/incrementar-sesion`
+
+### Integración con script `clase`
+Modificar `/home/jaime/personal/segundo/clase`:
+- `clase s` → también iniciar `monitor-clase.js` en background, guardar PID en `logs/monitor.pid`
+- `clase stop` → también detener el monitor
+
+### Endpoint opcional nuevo
+`GET /api/asistencia/grupo/:grupoId/estado-hoy` — retorna `{ listaTomada: bool, totalRegistros: N, fecha }` (conveniencia; se puede resolver con endpoint existente)
+
+### IMPORTANTE — Antes de implementar
+1. Ejecutar `bash scripts/backup-mongodb.sh` y verificar respaldo
+2. El usuario debe proporcionar su horario semanal completo para poblar monitor-config.json
+3. Hacer commit snapshot antes de cualquier cambio

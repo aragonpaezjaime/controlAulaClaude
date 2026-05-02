@@ -230,15 +230,15 @@
             </div>
             <div class="header-stats">
                 <div class="header-stat">
-                    <div class="header-stat-value" style="color: var(--secondary-color);" id="stat-xp-promedio">0</div>
+                    <div class="header-stat-value" style="color: var(--accent-gold);" id="stat-xp-promedio">0</div>
                     <div class="header-stat-label">XP Promedio</div>
                 </div>
                 <div class="header-stat">
-                    <div class="header-stat-value" style="color: var(--success-color);" id="stat-total-alumnos">0</div>
+                    <div class="header-stat-value" style="color: #fbbf24;" id="stat-total-alumnos">0</div>
                     <div class="header-stat-label">Alumnos</div>
                 </div>
                 <div class="header-stat">
-                    <div class="header-stat-value" style="color: var(--level-color);" id="stat-sesiones">0</div>
+                    <div class="header-stat-value" style="color: #67e8f9;" id="stat-sesiones">0</div>
                     <div class="header-stat-label">Sesiones</div>
                 </div>
             </div>
@@ -336,7 +336,7 @@
                     const g = grupoData.data;
                     document.getElementById('grupo-nombre').textContent = `${g.grado}° ${g.grupo}`;
                     document.getElementById('grupo-materia').textContent = g.nivel || '';
-                    document.getElementById('stat-sesiones').textContent = g.sesiones || 0;
+                    document.getElementById('stat-sesiones').textContent = g.sesionesImpartidas || 0;
                 }
 
                 // Fecha
