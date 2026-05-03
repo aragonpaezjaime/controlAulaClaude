@@ -2532,16 +2532,11 @@
                 }
 
                 const mod = monitor.data;
-                const hoy = new Date();
-                const fechaHoy = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
-                const resAsis = await fetch(`${API_URL}/asistencia/grupo/${grupoId}?fecha=${fechaHoy}`);
-                const asis = await resAsis.json();
-                const listaTomada = asis.success && asis.cantidad > 0;
 
-                if (!listaTomada && mod.minutosEnClase >= mod.minutosEsperaLista) {
-                    mostrarBannerMonitor('aviso-lista', `\u{1F4CB} Llevas ${mod.minutosEnClase} min en ${mod.nombre} \u2014 no has tomado lista`);
-                } else if (mod.minutosRestantes <= mod.minutosAntesAviso) {
+                if (mod.minutosRestantes <= mod.minutosAntesAviso) {
                     mostrarBannerMonitor('aviso-cierre', `\u23F0 Faltan ${mod.minutosRestantes} min para terminar ${mod.nombre}`);
+                } else if (mod.minutosEnClase >= mod.minutosEsperaLista) {
+                    mostrarBannerMonitor('aviso-lista', `\u{1F4CB} Llevas ${mod.minutosEnClase} min en ${mod.nombre} \u2014 no has tomado lista`);
                 } else {
                     ocultarBannerMonitor();
                 }

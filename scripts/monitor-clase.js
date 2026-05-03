@@ -1,10 +1,8 @@
-const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
 const CONFIG_PATH = path.join(__dirname, 'monitor-config.json');
-const PORT = 3000;
 const INTERVALO_MS = 60000;
 const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado'];
 
@@ -47,28 +45,6 @@ function obtenerModuloActual(config) {
   };
 }
 
-function verificarAsistencia(grupoId, fecha) {
-  return new Promise((resolve) => {
-    const url = `http://localhost:${PORT}/api/asistencia/grupo/${grupoId}?fecha=${fecha}`;
-    http.get(url, (res) => {
-      let body = '';
-      res.on('data', chunk => body += chunk);
-      res.on('end', () => {
-        try {
-          const data = JSON.parse(body);
-          resolve(data.success && data.cantidad > 0);
-        } catch (e) {
-          console.error('[monitor] Error parseando respuesta asistencia:', e.message);
-          resolve(false);
-        }
-      });
-    }).on('error', (err) => {
-      console.error('[monitor] Error conectando a API:', err.message);
-      resolve(false);
-    });
-  });
-}
-
 function notificar(titulo, cuerpo) {
   try {
     execSync(`notify-send -u normal "${titulo}" "${cuerpo}"`);
@@ -78,7 +54,7 @@ function notificar(titulo, cuerpo) {
   }
 }
 
-async function tick() {
+function tick() {
   const config = leerConfig();
   if (!config) return;
 
@@ -97,18 +73,12 @@ async function tick() {
     notificado = { [clave]: { lista: false, cierre: false } };
   }
 
-  // Alerta de lista no tomada
+  // Alerta de tomar lista
   if (resultado.minutosEnClase >= config.minutosEsperaLista && !notificado[clave].lista) {
-    const hoy = new Date();
-    const fechaHoy = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
-    const listaTomada = await verificarAsistencia(resultado.grupoId, fechaHoy);
-
-    if (!listaTomada) {
-      notificar(
-        'Tomar lista',
-        `Llevas ${resultado.minutosEnClase} min en ${resultado.nombre} y no has tomado lista`
-      );
-    }
+    notificar(
+      'Tomar lista',
+      `Llevas ${resultado.minutosEnClase} min en ${resultado.nombre} y no has tomado lista`
+    );
     notificado[clave].lista = true;
   }
 
