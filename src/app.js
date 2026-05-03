@@ -57,7 +57,8 @@ app.get('/', (req, res) => {
       importar: '/api/importar',
       estudiante: '/api/estudiante',
       progreso: '/api/progreso',
-      salidas: '/api/salidas'
+      salidas: '/api/salidas',
+      monitor: '/api/monitor'
     }
   });
 });
@@ -75,6 +76,7 @@ const estudianteRoutes = require('./routes/estudianteRoutes');
 const progresoRoutes = require('./routes/progresoRoutes');
 const salidaRoutes = require('./routes/salidaRoutes');
 const analiticasRoutes = require('./routes/analiticasRoutes');
+const monitorRoutes = require('./routes/monitorRoutes');
 
 // Montar las rutas en la aplicación
 app.use('/api/grupos', grupoRoutes);
@@ -89,6 +91,7 @@ app.use('/api/estudiante', estudianteRoutes);
 app.use('/api/progreso', progresoRoutes);
 app.use('/api/salidas', salidaRoutes);
 app.use('/api/analiticas', analiticasRoutes);
+app.use('/api/monitor', monitorRoutes);
 
 // ============================================
 // MANEJO DE ERRORES

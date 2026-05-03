@@ -1,0 +1,42 @@
+{
+  "horarios": [
+    { "grupoId": "6937a2df784903c10c4cfb22", "nombre": "Tecnología 3 3°B", "dia": "Lunes", "horaInicio": "07:00", "horaFin": "07:50" },
+    { "grupoId": "6937a2df784903c10c4cfb20", "nombre": "Física 2°H", "dia": "Lunes", "horaInicio": "07:50", "horaFin": "08:40" },
+    { "grupoId": "6937a2df784903c10c4cfb17", "nombre": "Física 2°A", "dia": "Lunes", "horaInicio": "09:10", "horaFin": "10:00" },
+    { "grupoId": "6937a2df784903c10c4cfb1c", "nombre": "Física 2°C", "dia": "Lunes", "horaInicio": "10:00", "horaFin": "10:50" },
+    { "grupoId": "6937a228d765107a1ee7e930", "nombre": "Tecnología 2 2°B", "dia": "Lunes", "horaInicio": "10:50", "horaFin": "11:40" },
+    { "grupoId": "6937a2df784903c10c4cfb1c", "nombre": "Física 2°C", "dia": "Lunes", "horaInicio": "11:40", "horaFin": "12:30" },
+    { "grupoId": "6937a228d765107a1ee7e930", "nombre": "Tecnología 2 2°B", "dia": "Lunes", "horaInicio": "12:30", "horaFin": "13:20" },
+    { "grupoId": "6937a2df784903c10c4cfb20", "nombre": "Física 2°H", "dia": "Lunes", "horaInicio": "13:20", "horaFin": "14:00" },
+
+    { "grupoId": "6937a2df784903c10c4cfb1e", "nombre": "Física 2°D", "dia": "Martes", "horaInicio": "07:00", "horaFin": "07:50" },
+    { "grupoId": "6937a2df784903c10c4cfb24", "nombre": "Tecnología 3 3°I", "dia": "Martes", "horaInicio": "07:50", "horaFin": "08:40" },
+    { "grupoId": "6937a2df784903c10c4cfb1e", "nombre": "Física 2°D", "dia": "Martes", "horaInicio": "09:10", "horaFin": "10:00" },
+    { "grupoId": "6937a2df784903c10c4cfb20", "nombre": "Física 2°H", "dia": "Martes", "horaInicio": "10:00", "horaFin": "10:50" },
+    { "grupoId": "6937a2df784903c10c4cfb22", "nombre": "Tecnología 3 3°B", "dia": "Martes", "horaInicio": "10:50", "horaFin": "11:40" },
+    { "grupoId": "6937a2df784903c10c4cfb1c", "nombre": "Física 2°C", "dia": "Martes", "horaInicio": "11:40", "horaFin": "12:30" },
+    { "grupoId": "6937a2df784903c10c4cfb22", "nombre": "Tecnología 3 3°B", "dia": "Martes", "horaInicio": "12:30", "horaFin": "13:20" },
+
+    { "grupoId": "6937a2de784903c10c4cfb13", "nombre": "Tecnología 1 1°B", "dia": "Miercoles", "horaInicio": "07:00", "horaFin": "08:40" },
+    { "grupoId": "6937a2df784903c10c4cfb1e", "nombre": "Física 2°D", "dia": "Miercoles", "horaInicio": "09:10", "horaFin": "10:00" },
+    { "grupoId": "6937a228d765107a1ee7e930", "nombre": "Tecnología 2 2°B", "dia": "Miercoles", "horaInicio": "10:00", "horaFin": "10:50" },
+    { "grupoId": "6937a2df784903c10c4cfb1c", "nombre": "Física 2°C", "dia": "Miercoles", "horaInicio": "10:50", "horaFin": "12:30" },
+    { "grupoId": "6937a2df784903c10c4cfb17", "nombre": "Física 2°A", "dia": "Miercoles", "horaInicio": "12:30", "horaFin": "13:20" },
+    { "grupoId": "6937a2df784903c10c4cfb20", "nombre": "Física 2°H", "dia": "Miercoles", "horaInicio": "13:20", "horaFin": "14:00" },
+
+    { "grupoId": "6937a2df784903c10c4cfb1e", "nombre": "Física 2°D", "dia": "Jueves", "horaInicio": "07:00", "horaFin": "07:50" },
+    { "grupoId": "6937a2df784903c10c4cfb20", "nombre": "Física 2°H", "dia": "Jueves", "horaInicio": "07:50", "horaFin": "09:30" },
+    { "grupoId": "6937a2df784903c10c4cfb1c", "nombre": "Física 2°C", "dia": "Jueves", "horaInicio": "10:00", "horaFin": "10:50" },
+    { "grupoId": "6937a2df784903c10c4cfb17", "nombre": "Física 2°A", "dia": "Jueves", "horaInicio": "10:50", "horaFin": "11:40" },
+    { "grupoId": "6937a2df784903c10c4cfb24", "nombre": "Tecnología 3 3°I", "dia": "Jueves", "horaInicio": "11:40", "horaFin": "13:20" },
+
+    { "grupoId": "6937a2de784903c10c4cfb13", "nombre": "Tecnología 1 1°B", "dia": "Viernes", "horaInicio": "07:00", "horaFin": "07:50" },
+    { "grupoId": "6937a2df784903c10c4cfb1e", "nombre": "Física 2°D", "dia": "Viernes", "horaInicio": "07:50", "horaFin": "08:40" },
+    { "grupoId": "6937a2df784903c10c4cfb17", "nombre": "Física 2°A", "dia": "Viernes", "horaInicio": "09:10", "horaFin": "10:00" },
+    { "grupoId": "6937a2df784903c10c4cfb17", "nombre": "Física 2°A", "dia": "Viernes", "horaInicio": "10:50", "horaFin": "12:30" },
+    { "grupoId": "6937a2df784903c10c4cfb1e", "nombre": "Física 2°D", "dia": "Viernes", "horaInicio": "12:30", "horaFin": "13:20" }
+  ],
+  "minutosAntesAviso": 5,
+  "minutosEsperaLista": 3,
+  "cierreAutomatico": false
+}

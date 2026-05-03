@@ -811,6 +811,29 @@
             .timeline-content { padding: 10px 12px; }
             .timeline-stats-row { gap: 10px; }
         }
+
+        /* Banner de monitor de clase */
+        #banner-monitor {
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 1rem;
+            align-items: center;
+            gap: 10px;
+        }
+        #banner-monitor.aviso-lista {
+            background: linear-gradient(135deg, rgba(251,191,36,0.15), rgba(245,158,11,0.15));
+            border: 2px solid rgba(251,191,36,0.5);
+            border-left: 4px solid #fbbf24;
+            color: #fbbf24;
+        }
+        #banner-monitor.aviso-cierre {
+            background: linear-gradient(135deg, rgba(239,68,68,0.15), rgba(220,38,38,0.15));
+            border: 2px solid rgba(239,68,68,0.5);
+            border-left: 4px solid #ef4444;
+            color: #ef4444;
+        }
     </style>
 </head>
 <body>
@@ -891,6 +914,9 @@
                 </div>
             </div>
         </div>
+
+        <!-- Banner de monitor de clase -->
+        <div id="banner-monitor" style="display: none;"></div>
 
         <!-- Input file oculto para importar CSV -->
         <input type="file" id="input-csv-plickers" accept=".csv" style="display: none;" onchange="procesarArchivoPlickers(event)">
@@ -2493,6 +2519,50 @@
                 window.alumnosData.forEach(a => cargarMiniActividades(a._id));
             }
         }, 1000);
+
+        // === Monitor de clase ===
+        async function verificarMonitor() {
+            try {
+                const resMonitor = await fetch(`${API_URL}/monitor/modulo-actual/${grupoId}`);
+                const monitor = await resMonitor.json();
+
+                if (!monitor.success || !monitor.data.enModulo) {
+                    ocultarBannerMonitor();
+                    return;
+                }
+
+                const mod = monitor.data;
+                const hoy = new Date();
+                const fechaHoy = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, '0')}-${String(hoy.getDate()).padStart(2, '0')}`;
+                const resAsis = await fetch(`${API_URL}/asistencia/grupo/${grupoId}?fecha=${fechaHoy}`);
+                const asis = await resAsis.json();
+                const listaTomada = asis.success && asis.cantidad > 0;
+
+                if (!listaTomada && mod.minutosEnClase >= mod.minutosEsperaLista) {
+                    mostrarBannerMonitor('aviso-lista', `\u{1F4CB} Llevas ${mod.minutosEnClase} min en ${mod.nombre} \u2014 no has tomado lista`);
+                } else if (mod.minutosRestantes <= mod.minutosAntesAviso) {
+                    mostrarBannerMonitor('aviso-cierre', `\u23F0 Faltan ${mod.minutosRestantes} min para terminar ${mod.nombre}`);
+                } else {
+                    ocultarBannerMonitor();
+                }
+            } catch (e) {
+                // Silencioso — el monitor es opcional
+            }
+        }
+
+        function mostrarBannerMonitor(clase, texto) {
+            const el = document.getElementById('banner-monitor');
+            el.className = clase;
+            el.textContent = texto;
+            el.style.display = 'flex';
+        }
+
+        function ocultarBannerMonitor() {
+            document.getElementById('banner-monitor').style.display = 'none';
+        }
+
+        verificarMonitor();
+        setInterval(verificarMonitor, 30000);
     </script>
 </body>
 </html>
