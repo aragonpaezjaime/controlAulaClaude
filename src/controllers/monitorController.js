@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const Asistencia = require('../models/Asistencia');
 
 const CONFIG_PATH = path.join(__dirname, '../../scripts/monitor-config.json');
 const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado'];
@@ -9,7 +10,7 @@ function horaAMinutos(hora) {
   return h * 60 + m;
 }
 
-const obtenerModuloActual = (req, res) => {
+const obtenerModuloActual = async (req, res) => {
   try {
     const configRaw = fs.readFileSync(CONFIG_PATH, 'utf8');
     const config = JSON.parse(configRaw);
@@ -33,6 +34,12 @@ const obtenerModuloActual = (req, res) => {
     const inicio = horaAMinutos(modulo.horaInicio);
     const fin = horaAMinutos(modulo.horaFin);
 
+    // Verificar si ya se tomó lista hoy para este grupo
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    const asistencias = await Asistencia.obtenerPorGrupoYFecha(grupoId, hoy);
+    const listaTomada = asistencias.length > 0;
+
     res.json({
       success: true,
       data: {
@@ -43,7 +50,8 @@ const obtenerModuloActual = (req, res) => {
         minutosEnClase: minutosAhora - inicio,
         minutosRestantes: fin - minutosAhora,
         minutosEsperaLista: config.minutosEsperaLista,
-        minutosAntesAviso: config.minutosAntesAviso
+        minutosAntesAviso: config.minutosAntesAviso,
+        listaTomada
       }
     });
   } catch (err) {
