@@ -1,10 +1,8 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
-const http = require('http');
 
 const CONFIG_PATH = path.join(__dirname, 'monitor-config.json');
-const API_BASE = 'http://localhost:3000/api';
 const INTERVALO_MS = 60000;
 const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado'];
 
@@ -47,29 +45,6 @@ function obtenerModuloActual(config) {
   };
 }
 
-function fetchJSON(url) {
-  return new Promise((resolve, reject) => {
-    http.get(url, (res) => {
-      let data = '';
-      res.on('data', chunk => data += chunk);
-      res.on('end', () => {
-        try { resolve(JSON.parse(data)); }
-        catch (e) { reject(e); }
-      });
-    }).on('error', reject);
-  });
-}
-
-async function verificarListaTomada(grupoId) {
-  try {
-    const hoy = new Date().toISOString().split('T')[0];
-    const resp = await fetchJSON(`${API_BASE}/asistencia/grupo/${grupoId}?fecha=${hoy}`);
-    return resp.success && resp.cantidad > 0;
-  } catch {
-    return false;
-  }
-}
-
 function notificar(titulo, cuerpo) {
   try {
     execSync(`notify-send -u normal "${titulo}" "${cuerpo}"`);
@@ -79,7 +54,7 @@ function notificar(titulo, cuerpo) {
   }
 }
 
-async function tick() {
+function tick() {
   const config = leerConfig();
   if (!config) return;
 
@@ -98,15 +73,12 @@ async function tick() {
     notificado = { [clave]: { lista: false, cierre: false } };
   }
 
-  // Alerta de tomar lista — solo si no se ha tomado
+  // Alerta de tomar lista (una vez por modulo)
   if (resultado.minutosEnClase >= config.minutosEsperaLista && !notificado[clave].lista) {
-    const listaTomada = await verificarListaTomada(resultado.grupoId);
-    if (!listaTomada) {
-      notificar(
-        'Tomar lista',
-        `Llevas ${resultado.minutosEnClase} min en ${resultado.nombre} y no has tomado lista`
-      );
-    }
+    notificar(
+      'Tomar lista',
+      `Llevas ${resultado.minutosEnClase} min en ${resultado.nombre} y no has tomado lista`
+    );
     notificado[clave].lista = true;
   }
 

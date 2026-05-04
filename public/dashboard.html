@@ -2535,7 +2535,7 @@
 
                 if (mod.minutosRestantes <= mod.minutosAntesAviso) {
                     mostrarBannerMonitor('aviso-cierre', `\u23F0 Faltan ${mod.minutosRestantes} min para terminar ${mod.nombre}`);
-                } else if (mod.minutosEnClase >= mod.minutosEsperaLista && !mod.listaTomada && !claseActiva) {
+                } else if (mod.minutosEnClase >= mod.minutosEsperaLista && !claseActiva) {
                     mostrarBannerMonitor('aviso-lista', `\u{1F4CB} Llevas ${mod.minutosEnClase} min en ${mod.nombre} \u2014 no has tomado lista`);
                 } else {
                     ocultarBannerMonitor();
