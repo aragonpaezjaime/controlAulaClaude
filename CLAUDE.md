@@ -35,7 +35,10 @@ Para más detalles, lee `docs/stack.md`.
 
 ## Otros documentos clave
 - API REST: `docs/api.md`
+- Modelos Mongoose (schemas completos): `docs/modelos.md`
+- Conceptos del dominio (claveZipGrade, numeroLista, etc.): `docs/conceptos.md`
 - Infraestructura / deploy: `docs/infra.md`
+- ESP32 (sensores de salidas): `docs/esp32.md`
 - Índice completo de documentación: `docs/index.md`
 
 ## Reglas de planeación
