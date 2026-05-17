@@ -12,10 +12,18 @@ Para más detalles, lee `docs/stack.md`.
 ## Páginas Principales del Frontend
 - `index.html` — Selección de grupos
   - Detalles: `docs/index.md`
+- `admin-grupos.html` — CRUD de grupos (alta, edición, duplicación, desactivación/reactivación)
+  - Detalles: `docs/admin-grupos.md`
+- `analiticas.html` — Dashboard global de métricas (consume `GET /api/analiticas`)
+  - Detalles: `docs/analiticas.md`
 - `dashboard.html` — Vista principal del grupo con tarjetas de alumnos + widget de salidas
   - Detalles: `docs/dashboard.md`
+- `pantalla-grupo.html` — Modo proyector (vista pública para mostrar en el aula)
+  - Detalles: `docs/pantalla-grupo.md`
 - `asistencia.html` — Toma de lista con modo clase activa
   - Detalles: `docs/asistencia.md`
+- `tabla-asistencias.html` — Visualización histórica (matriz alumnos × fechas) + justificación de faltas
+  - Detalles: `docs/tabla-asistencias.md`
 - `gestion-alumnos.html` — CRUD de estudiantes
   - Detalles: `docs/gestion-alumnos.md`
 - `ranking.html` — Tabla de posiciones por XP
@@ -24,6 +32,11 @@ Para más detalles, lee `docs/stack.md`.
   - Detalles: `docs/historial.md`
 - `actividades.html` — Gestión de actividades con autoguardado y navegación sticky
   - Detalles: `docs/actividades.md`
+
+## Otros documentos clave
+- API REST: `docs/api.md`
+- Infraestructura / deploy: `docs/infra.md`
+- Índice completo de documentación: `docs/index.md`
 
 ## Reglas de planeación
 - Antes de elaborar el plan final, enlistar todas las asunciones tomadas y pedir autorización una por una. Si una asunción es rechazada por el usuario y eso invalida las siguientes, detener las preguntas y rehacer el plan desde cero.
