@@ -3147,12 +3147,9 @@
         }
 
         function leerTranslateY(el) {
-            const matrix = window.getComputedStyle(el).transform;
-            if (!matrix || matrix === 'none') return 0;
-            const m = matrix.match(/matrix.*\((.+)\)/);
-            if (!m) return 0;
-            const partes = m[1].split(',').map(v => parseFloat(v.trim()));
-            return partes[partes.length - 1] || 0;
+            const t = window.getComputedStyle(el).transform;
+            if (!t || t === 'none') return 0;
+            try { return new DOMMatrixReadOnly(t).m42; } catch { return 0; }
         }
 
         function iniciarAutoScrollActivo() {
@@ -3241,15 +3238,7 @@
                 // Congelar el auto-scroll en su posición visual actual
                 const scroller = obtenerScrollerCentral();
                 if (scroller) {
-                    const matrix = window.getComputedStyle(scroller).transform;
-                    let yActual = 0;
-                    if (matrix && matrix !== 'none') {
-                        const valores = matrix.match(/matrix.*\((.+)\)/);
-                        if (valores) {
-                            const partes = valores[1].split(',').map(v => parseFloat(v.trim()));
-                            yActual = partes[partes.length - 1] || 0;
-                        }
-                    }
+                    const yActual = leerTranslateY(scroller);
                     scroller.style.transition = 'none';
                     scroller.style.transform = `translateY(${yActual}px)`;
                 }
