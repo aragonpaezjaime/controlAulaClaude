@@ -343,12 +343,12 @@ exports.obtenerInforme = async (req, res) => {
       }
     });
 
-    // Calcular promedios y construir resultado
+    // Calcular promedios y totales, construir resultado
     const informe = Object.values(porAlumno).map(info => {
+      const suma = info.duraciones.reduce((a, b) => a + b, 0);
+      info.duracionTotal = suma;
       if (info.duraciones.length > 0) {
-        info.duracionPromedio = Math.round(
-          info.duraciones.reduce((a, b) => a + b, 0) / info.duraciones.length
-        );
+        info.duracionPromedio = Math.round(suma / info.duraciones.length);
       }
       delete info.duraciones;
       return info;

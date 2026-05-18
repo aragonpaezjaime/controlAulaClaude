@@ -146,13 +146,26 @@
         .ranking-xp { font-size: 0.75rem; font-weight: 700; color: var(--secondary-color); }
 
         /* Gauge HP */
-        .hp-gauge { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 8px; }
-        .hp-circulo { position: relative; width: 160px; height: 160px; }
-        .hp-circulo svg { transform: rotate(-90deg); width: 160px; height: 160px; }
-        .hp-circulo-bg { fill: none; stroke: rgba(139, 92, 246, 0.15); stroke-width: 12; }
-        .hp-circulo-fill { fill: none; stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 1s ease, stroke 0.5s ease; }
-        .hp-valor { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 2.2rem; font-weight: 900; }
-        .hp-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        /* Listas tipo ranking para Top Salidas / Tiempo total fuera */
+        .salidas-lista { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+        .salidas-fila {
+            display: grid;
+            grid-template-columns: 28px 1fr auto;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 10px;
+            border-radius: 6px;
+            background: rgba(139, 92, 246, 0.08);
+            border-left: 3px solid rgba(139, 92, 246, 0.4);
+            font-size: 0.88rem;
+        }
+        .salidas-pos { color: var(--accent-gold); font-weight: 800; text-align: right; }
+        .salidas-nombre { color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .salidas-valor { color: #67e8f9; font-weight: 800; font-variant-numeric: tabular-nums; }
+        .salidas-fila.top-1 { border-left-color: var(--accent-gold); background: rgba(251, 191, 36, 0.10); }
+        .salidas-fila.top-2 { border-left-color: #c0c0c0; }
+        .salidas-fila.top-3 { border-left-color: #cd7f32; }
+        .salidas-empty { color: var(--text-muted); text-align: center; padding: 20px; font-size: 0.9rem; }
 
         /* Reflexion */
         .reflexion-lista { display: flex; flex-direction: column; gap: 8px; }
@@ -266,18 +279,18 @@
             <!-- COLUMNA CENTRAL: Salud + Reflexion -->
             <div class="col-centro">
                 <div class="panel">
-                    <h3>Salud del Grupo</h3>
+                    <h3>🚪 Top Salidas</h3>
                     <div class="panel-body">
-                        <div class="hp-gauge">
-                            <div class="hp-circulo">
-                                <svg viewBox="0 0 160 160">
-                                    <circle class="hp-circulo-bg" cx="80" cy="80" r="68"/>
-                                    <circle class="hp-circulo-fill" id="hp-arc" cx="80" cy="80" r="68"
-                                        stroke-dasharray="427.26" stroke-dashoffset="427.26"/>
-                                </svg>
-                                <div class="hp-valor" id="hp-valor">--</div>
-                            </div>
-                            <div class="hp-label">HP Promedio</div>
+                        <div class="salidas-lista" id="top-salidas">
+                            <div class="salidas-empty">Cargando…</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h3>⏱️ Tiempo Total Fuera</h3>
+                    <div class="panel-body">
+                        <div class="salidas-lista" id="top-tiempo-fuera">
+                            <div class="salidas-empty">Cargando…</div>
                         </div>
                     </div>
                 </div>
@@ -320,15 +333,16 @@
                 const inicioSemestre = '2025-08-18';
                 const hoy = new Date().toISOString().split('T')[0];
 
-                const [grupoRes, rankingRes, actividadesRes, asistenciaRes] = await Promise.all([
+                const [grupoRes, rankingRes, actividadesRes, asistenciaRes, salidasRes] = await Promise.all([
                     fetch(`${API_URL}/grupos/${grupoId}`),
                     fetch(`${API_URL}/xp/grupo/${grupoId}/ranking`),
                     fetch(`${API_URL}/actividades/grupo/${grupoId}`),
-                    fetch(`${API_URL}/asistencia/grupo/${grupoId}/tabla?fechaInicio=${inicioSemestre}&fechaFin=${hoy}`)
+                    fetch(`${API_URL}/asistencia/grupo/${grupoId}/tabla?fechaInicio=${inicioSemestre}&fechaFin=${hoy}`),
+                    fetch(`${API_URL}/salidas/informe/${grupoId}?desde=${inicioSemestre}&hasta=${hoy}`)
                 ]);
 
-                const [grupoData, rankingData, actividadesData, asistenciaData] = await Promise.all([
-                    grupoRes.json(), rankingRes.json(), actividadesRes.json(), asistenciaRes.json()
+                const [grupoData, rankingData, actividadesData, asistenciaData, salidasData] = await Promise.all([
+                    grupoRes.json(), rankingRes.json(), actividadesRes.json(), asistenciaRes.json(), salidasRes.json()
                 ]);
 
                 // Info del grupo
@@ -352,8 +366,18 @@
 
                     renderPodio(rankingData.data.slice(0, 3));
                     renderRanking(rankingData.data.slice(3, 10));
-                    renderHP(stats.hpPromedio);
                     renderReflexion(rankingData.data, stats);
+                }
+
+                // Top salidas y tiempo total fuera
+                if (salidasData && salidasData.success) {
+                    renderTopSalidas(salidasData.data || []);
+                    renderTopTiempoFuera(salidasData.data || []);
+                } else {
+                    document.getElementById('top-salidas').innerHTML =
+                        '<div class="salidas-empty">Sin datos de salidas</div>';
+                    document.getElementById('top-tiempo-fuera').innerHTML =
+                        '<div class="salidas-empty">Sin datos de salidas</div>';
                 }
 
                 // Actividades
@@ -420,26 +444,54 @@
         }
 
         // === HP GAUGE ===
-        function renderHP(hp) {
-            const arc = document.getElementById('hp-arc');
-            const valor = document.getElementById('hp-valor');
-            const circunferencia = 2 * Math.PI * 68; // ~427.26
-            const offset = circunferencia * (1 - hp / 100);
+        // === TOP SALIDAS (top 10 alumnos con más salidas) ===
+        function renderTopSalidas(informe) {
+            const el = document.getElementById('top-salidas');
+            const top = informe
+                .filter(i => i.totalSalidas > 0)
+                .sort((a, b) => b.totalSalidas - a.totalSalidas)
+                .slice(0, 10);
+            if (top.length === 0) {
+                el.innerHTML = '<div class="salidas-empty">Sin salidas registradas</div>';
+                return;
+            }
+            el.innerHTML = top.map((i, idx) => {
+                const claseTop = idx < 3 ? `top-${idx + 1}` : '';
+                return `<div class="salidas-fila ${claseTop}">
+                    <span class="salidas-pos">${idx + 1}</span>
+                    <span class="salidas-nombre">${i.alumno.nombre}</span>
+                    <span class="salidas-valor">${i.totalSalidas}</span>
+                </div>`;
+            }).join('');
+        }
 
-            // Color segun HP
-            let color;
-            if (hp >= 80) color = 'var(--success-color)';
-            else if (hp >= 50) color = 'var(--accent-gold)';
-            else color = 'var(--danger-color)';
+        // === TOP TIEMPO TOTAL FUERA (top 10 alumnos por minutos totales) ===
+        function renderTopTiempoFuera(informe) {
+            const el = document.getElementById('top-tiempo-fuera');
+            const top = informe
+                .filter(i => (i.duracionTotal || 0) > 0)
+                .sort((a, b) => (b.duracionTotal || 0) - (a.duracionTotal || 0))
+                .slice(0, 10);
+            if (top.length === 0) {
+                el.innerHTML = '<div class="salidas-empty">Sin tiempo registrado</div>';
+                return;
+            }
+            el.innerHTML = top.map((i, idx) => {
+                const claseTop = idx < 3 ? `top-${idx + 1}` : '';
+                return `<div class="salidas-fila ${claseTop}">
+                    <span class="salidas-pos">${idx + 1}</span>
+                    <span class="salidas-nombre">${i.alumno.nombre}</span>
+                    <span class="salidas-valor">${formatearMinutos(i.duracionTotal)}</span>
+                </div>`;
+            }).join('');
+        }
 
-            arc.style.stroke = color;
-            valor.style.color = color;
-
-            // Animar
-            setTimeout(() => {
-                arc.style.strokeDashoffset = offset;
-                valor.textContent = hp + '%';
-            }, 300);
+        function formatearMinutos(min) {
+            min = Math.round(min || 0);
+            if (min < 60) return `${min}m`;
+            const h = Math.floor(min / 60);
+            const m = min % 60;
+            return m === 0 ? `${h}h` : `${h}h ${m}m`;
         }
 
         // === REFLEXION ===
