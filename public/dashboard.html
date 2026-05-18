@@ -1059,13 +1059,19 @@
         .demo-card-actividades-lista {
             flex: 1 1 auto;
             min-height: 0;
+            position: relative;
+            overflow: hidden;
         }
-        .demo-card-actividades-lista.layout-1col {
+        .demo-act-scroller {
+            transform: translateY(0);
+            will-change: transform;
+        }
+        .demo-card-actividades-lista.layout-1col .demo-act-scroller {
             display: flex;
             flex-direction: column;
             gap: 6px;
         }
-        .demo-card-actividades-lista.layout-2col {
+        .demo-card-actividades-lista.layout-2col .demo-act-scroller {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 6px 8px;
@@ -1083,19 +1089,6 @@
         .demo-card-actividades-lista.layout-2col .demo-act-row .demo-act-calif {
             font-size: 0.95rem;
             min-width: 28px;
-        }
-        .demo-card-actividades-lista.layout-scroll {
-            position: relative;
-            overflow: hidden;
-            scrollbar-width: none;
-        }
-        .demo-card-actividades-lista.layout-scroll::-webkit-scrollbar { display: none; }
-        .demo-card-actividades-lista.layout-scroll .demo-act-scroller {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            transform: translateY(0);
-            will-change: transform;
         }
         .demo-act-row {
             display: flex;
@@ -3043,10 +3036,7 @@
         function construirTarjetasDemo() {
             const stage = document.getElementById('demo-stage');
             const N = demoState.actividadesGrupo.length;
-            const layoutClase = N === 0 ? 'layout-1col'
-                              : N <= 10 ? 'layout-1col'
-                              : N <= 22 ? 'layout-2col'
-                              : 'layout-scroll';
+            const layoutClase = N <= 10 ? 'layout-1col' : 'layout-2col';
             demoState.layoutActividades = layoutClase;
 
             const html = demoState.alumnos.map((alumno, idx) => {
@@ -3072,11 +3062,7 @@
                         </div>`;
                     }).join('');
 
-                    const contenidoLista = (layoutClase === 'layout-scroll')
-                        ? `<div class="demo-act-scroller">${filasHTML}</div>`
-                        : filasHTML;
-
-                    actividadesHTML = `<div class="demo-card-actividades-lista ${layoutClase}">${contenidoLista}</div>`;
+                    actividadesHTML = `<div class="demo-card-actividades-lista ${layoutClase}"><div class="demo-act-scroller">${filasHTML}</div></div>`;
                 }
 
                 return `
@@ -3153,29 +3139,32 @@
         }
 
         function iniciarAutoScrollActivo() {
-            if (demoState.layoutActividades !== 'layout-scroll') return;
-            const scroller = obtenerScrollerCentral();
-            if (!scroller) return;
-            const contenedor = scroller.parentElement;
-            const desplazamientoMax = Math.max(0, scroller.scrollHeight - contenedor.clientHeight);
-            if (desplazamientoMax <= 0) return;
+            // Doble rAF: garantiza que el layout esté completo antes de medir
+            // (scrollHeight puede ser 0 en el primer frame tras inyectar HTML).
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                const scroller = obtenerScrollerCentral();
+                if (!scroller) return;
+                const contenedor = scroller.parentElement;
+                const desplazamientoMax = Math.max(0, scroller.scrollHeight - contenedor.clientHeight);
+                if (desplazamientoMax <= 0) return;
 
-            // Si el scroller venía pausado a media animación, conserva su posición actual
-            // y solo recorre lo que falta en el tiempo restante.
-            const yActual = leerTranslateY(scroller);
-            const yObjetivo = -desplazamientoMax;
-            const restantePx = Math.max(0, yActual - yObjetivo);
-            if (restantePx <= 0) return;
-            const proporcion = restantePx / desplazamientoMax;
-            const duracionTotal = Math.max(500, demoState.restanteMs - 600);
-            const duracionScroll = Math.max(300, duracionTotal * proporcion);
+                // Si el scroller venía pausado a media animación, conserva su posición actual
+                // y solo recorre lo que falta en el tiempo restante.
+                const yActual = leerTranslateY(scroller);
+                const yObjetivo = -desplazamientoMax;
+                const restantePx = Math.max(0, yActual - yObjetivo);
+                if (restantePx <= 0) return;
+                const proporcion = restantePx / desplazamientoMax;
+                const duracionTotal = Math.max(500, demoState.restanteMs - 600);
+                const duracionScroll = Math.max(300, duracionTotal * proporcion);
 
-            scroller.style.transition = 'none';
-            scroller.style.transform = `translateY(${yActual}px)`;
-            requestAnimationFrame(() => {
-                scroller.style.transition = `transform ${duracionScroll}ms linear`;
-                scroller.style.transform = `translateY(${yObjetivo}px)`;
-            });
+                scroller.style.transition = 'none';
+                scroller.style.transform = `translateY(${yActual}px)`;
+                requestAnimationFrame(() => {
+                    scroller.style.transition = `transform ${duracionScroll}ms linear`;
+                    scroller.style.transform = `translateY(${yObjetivo}px)`;
+                });
+            }));
         }
 
         function arrancarTimerDemo() {
