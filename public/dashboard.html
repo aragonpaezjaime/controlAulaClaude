@@ -834,9 +834,305 @@
             border-left: 4px solid #ef4444;
             color: #ef4444;
         }
+
+        /* ============================================
+           MODO DEMO — Carrusel Cover-flow 3D
+           ============================================ */
+        .demo-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(ellipse at center, #1a1a3e 0%, #0a0a1a 70%, #000 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            user-select: none;
+        }
+        .demo-close {
+            position: absolute;
+            top: 20px;
+            right: 24px;
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+            border: 2px solid rgba(255,255,255,0.2);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            font-size: 1.4rem;
+            cursor: pointer;
+            z-index: 10001;
+            transition: background 0.2s, transform 0.2s;
+        }
+        .demo-close:hover {
+            background: rgba(239,68,68,0.4);
+            transform: scale(1.1);
+        }
+        .demo-progress {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            z-index: 10000;
+        }
+        .demo-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #6366f1, #ec4899, #f59e0b);
+            box-shadow: 0 0 12px rgba(236,72,153,0.6);
+            transition: width 100ms linear;
+        }
+        .demo-stage {
+            position: relative;
+            width: 100%;
+            height: 80vh;
+            perspective: 1800px;
+            transform-style: preserve-3d;
+        }
+        .demo-indicator {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255,255,255,0.7);
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            display: flex;
+            gap: 18px;
+            align-items: center;
+            background: rgba(0,0,0,0.4);
+            padding: 10px 24px;
+            border-radius: 24px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .demo-indicator #demo-paused {
+            color: #fbbf24;
+            font-weight: 700;
+            animation: pulse-pause 1.5s ease-in-out infinite;
+        }
+        @keyframes pulse-pause {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .demo-card {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 440px;
+            height: 600px;
+            margin-left: -220px;
+            margin-top: -300px;
+            background: linear-gradient(160deg, #1e1e3f 0%, #2d1b4e 100%);
+            border: 3px solid rgba(99,102,241,0.4);
+            border-radius: 24px;
+            padding: 30px;
+            color: #fff;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 60px rgba(99,102,241,0.2);
+            transform-origin: center center;
+            transition: transform 700ms cubic-bezier(.4,.2,.2,1), opacity 700ms, filter 700ms;
+            will-change: transform, opacity;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            backface-visibility: hidden;
+        }
+        .demo-card[data-pos="far"] {
+            opacity: 0;
+            pointer-events: none;
+            transform: translate3d(0, 0, -2000px);
+        }
+        .demo-card[data-pos="left-2"] {
+            opacity: 0.35;
+            filter: blur(2px);
+            transform: translate3d(-680px, 0, -400px) rotateY(45deg) scale(0.7);
+            z-index: 1;
+        }
+        .demo-card[data-pos="left-1"] {
+            opacity: 0.7;
+            transform: translate3d(-380px, 0, -150px) rotateY(35deg) scale(0.85);
+            z-index: 2;
+        }
+        .demo-card[data-pos="center"] {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) rotateY(0) scale(1.05);
+            z-index: 10;
+            border-color: rgba(245,158,11,0.7);
+            box-shadow: 0 30px 80px rgba(0,0,0,0.7), 0 0 80px rgba(245,158,11,0.35);
+        }
+        .demo-card[data-pos="right-1"] {
+            opacity: 0.7;
+            transform: translate3d(380px, 0, -150px) rotateY(-35deg) scale(0.85);
+            z-index: 2;
+        }
+        .demo-card[data-pos="right-2"] {
+            opacity: 0.35;
+            filter: blur(2px);
+            transform: translate3d(680px, 0, -400px) rotateY(-45deg) scale(0.7);
+            z-index: 1;
+        }
+        .demo-card-header {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding-bottom: 14px;
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+        }
+        .demo-card-numero {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 800;
+            color: #fff;
+            flex-shrink: 0;
+            box-shadow: 0 4px 18px rgba(99,102,241,0.5);
+        }
+        .demo-card-nombre {
+            font-size: 1.7rem;
+            font-weight: 700;
+            line-height: 1.15;
+            color: #fff;
+        }
+        .demo-card-apellidos {
+            font-size: 1.1rem;
+            color: rgba(255,255,255,0.65);
+            margin-top: 4px;
+        }
+        .demo-card-xp-section {
+            background: rgba(99,102,241,0.12);
+            border: 2px solid rgba(99,102,241,0.3);
+            border-radius: 14px;
+            padding: 16px;
+        }
+        .demo-card-xp-label {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.65);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 6px;
+        }
+        .demo-card-xp-value {
+            font-size: 2.6rem;
+            font-weight: 800;
+            color: #fbbf24;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+        .demo-card-xp-bar {
+            height: 12px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .demo-card-xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #6366f1, #fbbf24);
+            border-radius: 6px;
+            transition: width 600ms ease;
+        }
+        .demo-card-actividades {
+            background: rgba(236,72,153,0.1);
+            border: 2px solid rgba(236,72,153,0.3);
+            border-radius: 14px;
+            padding: 14px;
+        }
+        .demo-card-actividades-label {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.65);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 10px;
+        }
+        .demo-card-actividades-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .demo-act {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+        .demo-act.act-ok { background: rgba(34,197,94,0.3); color: #22c55e; border: 1px solid rgba(34,197,94,0.5); }
+        .demo-act.act-mid { background: rgba(251,191,36,0.3); color: #fbbf24; border: 1px solid rgba(251,191,36,0.5); }
+        .demo-act.act-miss { background: rgba(239,68,68,0.25); color: #ef4444; border: 1px solid rgba(239,68,68,0.4); }
+        .demo-card-actividades-empty {
+            color: rgba(255,255,255,0.4);
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+        .demo-card-faltas {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: auto;
+        }
+        .demo-card-falta-box {
+            background: rgba(239,68,68,0.12);
+            border: 2px solid rgba(239,68,68,0.3);
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+        .demo-card-falta-box.retardos {
+            background: rgba(251,191,36,0.12);
+            border-color: rgba(251,191,36,0.3);
+        }
+        .demo-card-falta-label {
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.65);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .demo-card-falta-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #ef4444;
+            line-height: 1.1;
+        }
+        .demo-card-falta-box.retardos .demo-card-falta-value {
+            color: #fbbf24;
+        }
+        .demo-loading {
+            color: #fff;
+            font-size: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
     </style>
 </head>
 <body>
+    <!-- Overlay del Modo Demo (Carrusel 3D Cover-flow) -->
+    <div id="demo-overlay" class="demo-overlay" style="display:none;">
+        <button class="demo-close" onclick="cerrarModoDemo()" title="Salir (ESC)">✕</button>
+        <div class="demo-progress"><div class="demo-progress-fill" id="demo-progress-fill"></div></div>
+        <div class="demo-stage" id="demo-stage">
+            <div class="demo-loading" id="demo-loading">
+                <div class="spinner"></div>
+                <div>Cargando datos del modo demo...</div>
+            </div>
+        </div>
+        <div class="demo-indicator">
+            <span><span id="demo-pos">1</span> / <span id="demo-total">0</span></span>
+            <span id="demo-paused" style="display:none;">⏸ PAUSADO</span>
+        </div>
+    </div>
+
     <!-- Widget de Salidas del Aula -->
     <div id="widget-salidas">
         <div class="widget-salidas-header" onclick="document.getElementById('widget-salidas-body').style.display = document.getElementById('widget-salidas-body').style.display === 'none' ? 'block' : 'none'">
@@ -909,6 +1205,11 @@
                             <rect x="2" y="3" width="16" height="2" rx="1"/>
                             <rect x="2" y="9" width="16" height="2" rx="1"/>
                             <rect x="2" y="15" width="16" height="2" rx="1"/>
+                        </svg>
+                    </button>
+                    <button id="btn-view-demo" class="view-toggle-btn" onclick="activarModoDemo()" title="Modo Demo (Carrusel 3D)">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M5 3l12 7-12 7V3z"/>
                         </svg>
                     </button>
                 </div>
@@ -2558,6 +2859,258 @@
 
         verificarMonitor();
         setInterval(verificarMonitor, 30000);
+
+        // ============================================
+        // MODO DEMO — Carrusel Cover-flow 3D
+        // ============================================
+        const DEMO_DURACION_MS = 8000;
+        const demoState = {
+            activo: false,
+            indice: 0,
+            timer: null,
+            progresoStartMs: 0,
+            pausado: false,
+            restanteMs: DEMO_DURACION_MS,
+            alumnos: [],
+            calificacionesMap: {},
+            actividadesGrupo: [],
+            asistenciaMap: {},
+            keyHandler: null
+        };
+
+        function simboloCalificacion(cal) {
+            if (cal == null) return { simbolo: '✗', clase: 'act-miss', estado: 'Sin calificar' };
+            if (cal >= 9) return { simbolo: '✓', clase: 'act-ok', estado: String(cal) };
+            if (cal >= 6) return { simbolo: '◐', clase: 'act-mid', estado: String(cal) };
+            return { simbolo: '✗', clase: 'act-miss', estado: String(cal) };
+        }
+
+        async function activarModoDemo() {
+            if (!window.alumnosData || window.alumnosData.length === 0) {
+                alert('No hay alumnos cargados en este grupo.');
+                return;
+            }
+
+            const overlay = document.getElementById('demo-overlay');
+            const stage = document.getElementById('demo-stage');
+            overlay.style.display = 'flex';
+            stage.innerHTML = `<div class="demo-loading"><div class="spinner"></div><div>Cargando datos del modo demo...</div></div>`;
+
+            demoState.alumnos = [...window.alumnosData].sort((a, b) => a.apellidos.localeCompare(b.apellidos));
+            demoState.indice = 0;
+            demoState.pausado = false;
+            demoState.restanteMs = DEMO_DURACION_MS;
+
+            try {
+                const [actividades, tablaRes, ...calResps] = await Promise.all([
+                    cargarActividadesGrupo(),
+                    fetch(`${API_URL}/asistencia/grupo/${grupoId}/tabla`).then(r => r.json()).catch(() => ({ success: false })),
+                    ...demoState.alumnos.map(a =>
+                        fetch(`${API_URL}/actividades/alumno/${a._id}/calificaciones`)
+                            .then(r => r.json())
+                            .catch(() => ({ success: false }))
+                    )
+                ]);
+
+                demoState.actividadesGrupo = actividades || [];
+
+                demoState.calificacionesMap = {};
+                demoState.alumnos.forEach((a, i) => {
+                    const map = {};
+                    const cal = calResps[i];
+                    if (cal && cal.success && cal.data) {
+                        cal.data.forEach(c => {
+                            const actId = c.actividad?._id || c.actividad;
+                            map[actId] = c.calificacion;
+                        });
+                    }
+                    demoState.calificacionesMap[a._id] = map;
+                });
+
+                demoState.asistenciaMap = {};
+                if (tablaRes && tablaRes.success && Array.isArray(tablaRes.data)) {
+                    tablaRes.data.forEach(fila => {
+                        demoState.asistenciaMap[fila.alumnoId] = fila.resumen || {};
+                    });
+                }
+            } catch (err) {
+                console.error('Error cargando datos del modo demo:', err);
+                stage.innerHTML = `<div class="demo-loading"><div>❌ Error al cargar datos</div></div>`;
+                return;
+            }
+
+            construirTarjetasDemo();
+            demoState.activo = true;
+            document.getElementById('demo-total').textContent = demoState.alumnos.length;
+            renderDemo();
+            arrancarTimerDemo();
+
+            demoState.keyHandler = (e) => {
+                if (!demoState.activo) return;
+                if (e.key === 'Escape') { e.preventDefault(); cerrarModoDemo(); }
+                else if (e.key === 'ArrowRight') { e.preventDefault(); siguienteDemo(); }
+                else if (e.key === 'ArrowLeft') { e.preventDefault(); anteriorDemo(); }
+                else if (e.key === ' ') { e.preventDefault(); togglePausaDemo(); }
+            };
+            window.addEventListener('keydown', demoState.keyHandler);
+
+            stage.addEventListener('click', onStageClick);
+        }
+
+        function onStageClick(e) {
+            if (e.target.closest('.demo-close')) return;
+            togglePausaDemo();
+        }
+
+        function construirTarjetasDemo() {
+            const stage = document.getElementById('demo-stage');
+            const html = demoState.alumnos.map((alumno, idx) => {
+                const xpMaximo = 10000;
+                const porcentajeXP = Math.min(100, (alumno.xp / xpMaximo) * 100);
+                const calMap = demoState.calificacionesMap[alumno._id] || {};
+                const resumen = demoState.asistenciaMap[alumno._id] || {};
+                const faltas = resumen.ausente || 0;
+                const retardos = resumen.retardo || 0;
+
+                let actividadesHTML;
+                if (demoState.actividadesGrupo.length === 0) {
+                    actividadesHTML = `<div class="demo-card-actividades-empty">Sin actividades registradas</div>`;
+                } else {
+                    actividadesHTML = `<div class="demo-card-actividades-grid">` +
+                        demoState.actividadesGrupo.map(act => {
+                            const s = simboloCalificacion(calMap[act._id]);
+                            const titulo = `${act.titulo}: ${s.estado}`;
+                            return `<span class="demo-act ${s.clase}" title="${titulo.replace(/"/g, '&quot;')}">${s.simbolo}</span>`;
+                        }).join('') +
+                        `</div>`;
+                }
+
+                return `
+                    <div class="demo-card" data-index="${idx}" data-pos="far">
+                        <div class="demo-card-header">
+                            <div class="demo-card-numero">${alumno.numeroLista || '-'}</div>
+                            <div>
+                                <div class="demo-card-nombre">${alumno.nombre}</div>
+                                <div class="demo-card-apellidos">${alumno.apellidos}</div>
+                            </div>
+                        </div>
+                        <div class="demo-card-xp-section">
+                            <div class="demo-card-xp-label">⚡ XP Total</div>
+                            <div class="demo-card-xp-value">${alumno.xp}</div>
+                            <div class="demo-card-xp-bar">
+                                <div class="demo-card-xp-fill" style="width:${porcentajeXP}%"></div>
+                            </div>
+                        </div>
+                        <div class="demo-card-actividades">
+                            <div class="demo-card-actividades-label">📋 Actividades</div>
+                            ${actividadesHTML}
+                        </div>
+                        <div class="demo-card-faltas">
+                            <div class="demo-card-falta-box">
+                                <div class="demo-card-falta-label">Faltas</div>
+                                <div class="demo-card-falta-value">${faltas}</div>
+                            </div>
+                            <div class="demo-card-falta-box retardos">
+                                <div class="demo-card-falta-label">Retardos</div>
+                                <div class="demo-card-falta-value">${retardos}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            stage.innerHTML = html;
+        }
+
+        function renderDemo() {
+            const cards = document.querySelectorAll('#demo-stage .demo-card');
+            cards.forEach(card => {
+                const idx = parseInt(card.dataset.index, 10);
+                const offset = idx - demoState.indice;
+                let pos;
+                if (offset === 0) pos = 'center';
+                else if (offset === -1) pos = 'left-1';
+                else if (offset === 1) pos = 'right-1';
+                else if (offset === -2) pos = 'left-2';
+                else if (offset === 2) pos = 'right-2';
+                else pos = 'far';
+                card.dataset.pos = pos;
+            });
+            document.getElementById('demo-pos').textContent = demoState.indice + 1;
+        }
+
+        function arrancarTimerDemo() {
+            limpiarTimerDemo();
+            demoState.progresoStartMs = performance.now();
+            const duracion = demoState.restanteMs;
+            const fill = document.getElementById('demo-progress-fill');
+            fill.style.transition = 'none';
+            fill.style.width = ((DEMO_DURACION_MS - duracion) / DEMO_DURACION_MS * 100) + '%';
+            requestAnimationFrame(() => {
+                fill.style.transition = `width ${duracion}ms linear`;
+                fill.style.width = '100%';
+            });
+            demoState.timer = setTimeout(() => {
+                demoState.restanteMs = DEMO_DURACION_MS;
+                siguienteDemo();
+            }, duracion);
+        }
+
+        function limpiarTimerDemo() {
+            if (demoState.timer) { clearTimeout(demoState.timer); demoState.timer = null; }
+        }
+
+        function siguienteDemo() {
+            if (!demoState.activo || demoState.alumnos.length === 0) return;
+            demoState.indice = (demoState.indice + 1) % demoState.alumnos.length;
+            demoState.restanteMs = DEMO_DURACION_MS;
+            renderDemo();
+            if (!demoState.pausado) arrancarTimerDemo();
+        }
+
+        function anteriorDemo() {
+            if (!demoState.activo || demoState.alumnos.length === 0) return;
+            demoState.indice = (demoState.indice - 1 + demoState.alumnos.length) % demoState.alumnos.length;
+            demoState.restanteMs = DEMO_DURACION_MS;
+            renderDemo();
+            if (!demoState.pausado) arrancarTimerDemo();
+        }
+
+        function togglePausaDemo() {
+            if (!demoState.activo) return;
+            const indicador = document.getElementById('demo-paused');
+            const fill = document.getElementById('demo-progress-fill');
+            if (demoState.pausado) {
+                demoState.pausado = false;
+                indicador.style.display = 'none';
+                arrancarTimerDemo();
+            } else {
+                demoState.pausado = true;
+                indicador.style.display = 'inline';
+                limpiarTimerDemo();
+                const transcurrido = performance.now() - demoState.progresoStartMs;
+                demoState.restanteMs = Math.max(0, demoState.restanteMs - transcurrido);
+                const anchoActual = fill.getBoundingClientRect().width;
+                const anchoTotal = fill.parentElement.getBoundingClientRect().width;
+                fill.style.transition = 'none';
+                fill.style.width = (anchoTotal > 0 ? (anchoActual / anchoTotal) * 100 : 0) + '%';
+            }
+        }
+
+        function cerrarModoDemo() {
+            limpiarTimerDemo();
+            demoState.activo = false;
+            demoState.pausado = false;
+            const overlay = document.getElementById('demo-overlay');
+            const stage = document.getElementById('demo-stage');
+            overlay.style.display = 'none';
+            stage.removeEventListener('click', onStageClick);
+            if (demoState.keyHandler) {
+                window.removeEventListener('keydown', demoState.keyHandler);
+                demoState.keyHandler = null;
+            }
+            document.getElementById('demo-paused').style.display = 'none';
+            document.getElementById('demo-progress-fill').style.width = '0%';
+        }
     </script>
 </body>
 </html>
