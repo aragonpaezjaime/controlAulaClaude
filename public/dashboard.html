@@ -923,9 +923,9 @@
             left: 50%;
             top: 50%;
             width: 440px;
-            height: 600px;
+            height: 640px;
             margin-left: -220px;
-            margin-top: -300px;
+            margin-top: -320px;
             background: linear-gradient(160deg, #1e1e3f 0%, #2d1b4e 100%);
             border: 3px solid rgba(99,102,241,0.4);
             border-radius: 24px;
@@ -1043,6 +1043,10 @@
             border: 2px solid rgba(236,72,153,0.3);
             border-radius: 14px;
             padding: 14px;
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
         }
         .demo-card-actividades-label {
             font-size: 0.85rem;
@@ -1050,17 +1054,49 @@
             text-transform: uppercase;
             letter-spacing: 1.5px;
             margin-bottom: 10px;
+            flex-shrink: 0;
         }
         .demo-card-actividades-lista {
+            flex: 1 1 auto;
+            min-height: 0;
+        }
+        .demo-card-actividades-lista.layout-1col {
             display: flex;
             flex-direction: column;
             gap: 6px;
-            max-height: 220px;
-            overflow-y: auto;
-            padding-right: 4px;
         }
-        .demo-card-actividades-lista::-webkit-scrollbar { width: 6px; }
-        .demo-card-actividades-lista::-webkit-scrollbar-thumb { background: rgba(236,72,153,0.4); border-radius: 3px; }
+        .demo-card-actividades-lista.layout-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 8px;
+            align-content: start;
+        }
+        .demo-card-actividades-lista.layout-2col .demo-act-row {
+            padding: 5px 8px;
+            font-size: 0.82rem;
+            gap: 6px;
+        }
+        .demo-card-actividades-lista.layout-2col .demo-act-row .demo-act-simbolo {
+            font-size: 0.95rem;
+            width: 16px;
+        }
+        .demo-card-actividades-lista.layout-2col .demo-act-row .demo-act-calif {
+            font-size: 0.95rem;
+            min-width: 28px;
+        }
+        .demo-card-actividades-lista.layout-scroll {
+            position: relative;
+            overflow: hidden;
+            scrollbar-width: none;
+        }
+        .demo-card-actividades-lista.layout-scroll::-webkit-scrollbar { display: none; }
+        .demo-card-actividades-lista.layout-scroll .demo-act-scroller {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transform: translateY(0);
+            will-change: transform;
+        }
         .demo-act-row {
             display: flex;
             align-items: center;
@@ -3006,6 +3042,13 @@
 
         function construirTarjetasDemo() {
             const stage = document.getElementById('demo-stage');
+            const N = demoState.actividadesGrupo.length;
+            const layoutClase = N === 0 ? 'layout-1col'
+                              : N <= 10 ? 'layout-1col'
+                              : N <= 22 ? 'layout-2col'
+                              : 'layout-scroll';
+            demoState.layoutActividades = layoutClase;
+
             const html = demoState.alumnos.map((alumno, idx) => {
                 const xpMaximo = 10000;
                 const porcentajeXP = Math.min(100, (alumno.xp / xpMaximo) * 100);
@@ -3018,18 +3061,22 @@
                 if (demoState.actividadesGrupo.length === 0) {
                     actividadesHTML = `<div class="demo-card-actividades-empty">Sin actividades registradas</div>`;
                 } else {
-                    actividadesHTML = `<div class="demo-card-actividades-lista">` +
-                        demoState.actividadesGrupo.map(act => {
-                            const cal = calMap[act._id];
-                            const s = simboloCalificacion(cal);
-                            const calTexto = (cal == null) ? 'S/C' : cal;
-                            return `<div class="demo-act-row ${s.clase}" title="${escapeHtmlDemo(act.titulo)}">
-                                <span class="demo-act-simbolo">${s.simbolo}</span>
-                                <span class="demo-act-titulo">${escapeHtmlDemo(act.titulo)}</span>
-                                <span class="demo-act-calif">${calTexto}</span>
-                            </div>`;
-                        }).join('') +
-                        `</div>`;
+                    const filasHTML = demoState.actividadesGrupo.map(act => {
+                        const cal = calMap[act._id];
+                        const s = simboloCalificacion(cal);
+                        const calTexto = (cal == null) ? 'S/C' : cal;
+                        return `<div class="demo-act-row ${s.clase}" title="${escapeHtmlDemo(act.titulo)}">
+                            <span class="demo-act-simbolo">${s.simbolo}</span>
+                            <span class="demo-act-titulo">${escapeHtmlDemo(act.titulo)}</span>
+                            <span class="demo-act-calif">${calTexto}</span>
+                        </div>`;
+                    }).join('');
+
+                    const contenidoLista = (layoutClase === 'layout-scroll')
+                        ? `<div class="demo-act-scroller">${filasHTML}</div>`
+                        : filasHTML;
+
+                    actividadesHTML = `<div class="demo-card-actividades-lista ${layoutClase}">${contenidoLista}</div>`;
                 }
 
                 return `
@@ -3082,7 +3129,56 @@
                 else pos = 'far';
                 card.dataset.pos = pos;
             });
+            resetearScrollersDemo();
             document.getElementById('demo-pos').textContent = demoState.indice + 1;
+        }
+
+        function resetearScrollersDemo() {
+            document.querySelectorAll('#demo-stage .demo-act-scroller').forEach(s => {
+                s.style.transition = 'none';
+                s.style.transform = 'translateY(0)';
+            });
+        }
+
+        function obtenerScrollerCentral() {
+            const card = document.querySelector('#demo-stage .demo-card[data-pos="center"]');
+            if (!card) return null;
+            return card.querySelector('.demo-act-scroller');
+        }
+
+        function leerTranslateY(el) {
+            const matrix = window.getComputedStyle(el).transform;
+            if (!matrix || matrix === 'none') return 0;
+            const m = matrix.match(/matrix.*\((.+)\)/);
+            if (!m) return 0;
+            const partes = m[1].split(',').map(v => parseFloat(v.trim()));
+            return partes[partes.length - 1] || 0;
+        }
+
+        function iniciarAutoScrollActivo() {
+            if (demoState.layoutActividades !== 'layout-scroll') return;
+            const scroller = obtenerScrollerCentral();
+            if (!scroller) return;
+            const contenedor = scroller.parentElement;
+            const desplazamientoMax = Math.max(0, scroller.scrollHeight - contenedor.clientHeight);
+            if (desplazamientoMax <= 0) return;
+
+            // Si el scroller venía pausado a media animación, conserva su posición actual
+            // y solo recorre lo que falta en el tiempo restante.
+            const yActual = leerTranslateY(scroller);
+            const yObjetivo = -desplazamientoMax;
+            const restantePx = Math.max(0, yActual - yObjetivo);
+            if (restantePx <= 0) return;
+            const proporcion = restantePx / desplazamientoMax;
+            const duracionTotal = Math.max(500, demoState.restanteMs - 600);
+            const duracionScroll = Math.max(300, duracionTotal * proporcion);
+
+            scroller.style.transition = 'none';
+            scroller.style.transform = `translateY(${yActual}px)`;
+            requestAnimationFrame(() => {
+                scroller.style.transition = `transform ${duracionScroll}ms linear`;
+                scroller.style.transform = `translateY(${yObjetivo}px)`;
+            });
         }
 
         function arrancarTimerDemo() {
@@ -3100,6 +3196,7 @@
                 demoState.restanteMs = DEMO_DURACION_MS;
                 siguienteDemo();
             }, duracion);
+            iniciarAutoScrollActivo();
         }
 
         function limpiarTimerDemo() {
@@ -3140,6 +3237,22 @@
                 const anchoTotal = fill.parentElement.getBoundingClientRect().width;
                 fill.style.transition = 'none';
                 fill.style.width = (anchoTotal > 0 ? (anchoActual / anchoTotal) * 100 : 0) + '%';
+
+                // Congelar el auto-scroll en su posición visual actual
+                const scroller = obtenerScrollerCentral();
+                if (scroller) {
+                    const matrix = window.getComputedStyle(scroller).transform;
+                    let yActual = 0;
+                    if (matrix && matrix !== 'none') {
+                        const valores = matrix.match(/matrix.*\((.+)\)/);
+                        if (valores) {
+                            const partes = valores[1].split(',').map(v => parseFloat(v.trim()));
+                            yActual = partes[partes.length - 1] || 0;
+                        }
+                    }
+                    scroller.style.transition = 'none';
+                    scroller.style.transform = `translateY(${yActual}px)`;
+                }
             }
         }
 
