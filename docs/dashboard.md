@@ -12,7 +12,7 @@ URL: `/dashboard.html?grupo=<grupoId>` (obligatorio el query param).
 ┌────────────────────────────────────────────────┬───────────────┐
 │  Header: nombre del grupo + botonera           │  Widget       │
 │  Banner monitor (avisos contextuales)          │  Salidas      │
-│  Toggle vista (grid / lista compacta)          │  Activas      │
+│  Toggle vista (grid / lista / modo demo)       │  Activas      │
 │  Grid/lista de tarjetas de alumno              │  (colapsable) │
 └────────────────────────────────────────────────┴───────────────┘
 ```
@@ -53,6 +53,30 @@ dos vistas con el toggle del header.
 - Fila horizontal por alumno.
 - Stats XP y HP en pequeño.
 - Botones de acción rápida: **Salida**, **Disciplina**.
+
+### Modo demo (carrusel 3D)
+
+Tercer botón del toggle de vista (▶). Abre un overlay a pantalla completa
+pensado para **proyectar en el aula** mientras los alumnos trabajan: muestra
+las tarjetas de uno en uno en estilo *cover-flow* (tarjeta central grande +
+vecinas inclinadas en perspectiva).
+
+- Avance automático: **8 s por alumno**, en bucle.
+- Controles: **click** pausa/reanuda, **← →** navegan manualmente,
+  **Espacio** alterna pausa, **ESC** sale.
+- Cada tarjeta muestra: nombre y nº de lista, XP + barra, **lista completa
+  de actividades** (nombre + calificación, con color verde/amarillo/rojo y
+  `S/C` si no está calificada) y cajas de **Faltas / Retardos**.
+
+**Layout adaptativo de actividades** según el total del grupo:
+- `N ≤ 10` → 1 columna.
+- `N > 10` → 2 columnas compactas.
+- Si el contenido sigue desbordando (títulos largos, muchas actividades),
+  se activa **auto-scroll vertical suave** durante los ~7.4 s del slot,
+  congelable en pausa y reanudable desde la posición actual.
+
+Los datos se cargan una sola vez al activar el modo (calificaciones por
+alumno + tabla de asistencias del grupo) — no afecta a la vista normal.
 
 ## Modos de operación
 
@@ -104,6 +128,7 @@ Alimentado por el daemon de monitor de clase. Ver `docs/monitor-clase.md`.
 - Mini-actividades cache: `GET /api/actividades/grupo/:grupoId` (una sola vez)
 - Calificaciones por alumno: `GET /api/actividades/alumno/:id/calificaciones`
 - Salidas activas: `GET /api/salidas/activas/:grupoId`
+- Tabla de asistencias (faltas/retardos del modo demo): `GET /api/asistencia/grupo/:grupoId/tabla`
 - Acciones: ver tabla de modales y modo clase activa arriba.
 
 ## Detalles relacionados
