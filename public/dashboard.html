@@ -1051,24 +1051,57 @@
             letter-spacing: 1.5px;
             margin-bottom: 10px;
         }
-        .demo-card-actividades-grid {
+        .demo-card-actividades-lista {
             display: flex;
-            flex-wrap: wrap;
+            flex-direction: column;
             gap: 6px;
+            max-height: 220px;
+            overflow-y: auto;
+            padding-right: 4px;
         }
-        .demo-act {
-            width: 28px;
-            height: 28px;
-            border-radius: 6px;
-            display: inline-flex;
+        .demo-card-actividades-lista::-webkit-scrollbar { width: 6px; }
+        .demo-card-actividades-lista::-webkit-scrollbar-thumb { background: rgba(236,72,153,0.4); border-radius: 3px; }
+        .demo-act-row {
+            display: flex;
             align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 0.95rem;
+            gap: 10px;
+            padding: 7px 10px;
+            border-radius: 8px;
+            background: rgba(0,0,0,0.25);
+            border-left: 3px solid;
+            font-size: 0.92rem;
         }
-        .demo-act.act-ok { background: rgba(34,197,94,0.3); color: #22c55e; border: 1px solid rgba(34,197,94,0.5); }
-        .demo-act.act-mid { background: rgba(251,191,36,0.3); color: #fbbf24; border: 1px solid rgba(251,191,36,0.5); }
-        .demo-act.act-miss { background: rgba(239,68,68,0.25); color: #ef4444; border: 1px solid rgba(239,68,68,0.4); }
+        .demo-act-row .demo-act-simbolo {
+            font-weight: 800;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            width: 20px;
+            text-align: center;
+        }
+        .demo-act-row .demo-act-titulo {
+            flex: 1;
+            color: rgba(255,255,255,0.9);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .demo-act-row .demo-act-calif {
+            font-weight: 800;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            min-width: 36px;
+            text-align: right;
+        }
+        .demo-act-row.act-ok { border-left-color: #22c55e; }
+        .demo-act-row.act-ok .demo-act-simbolo,
+        .demo-act-row.act-ok .demo-act-calif { color: #22c55e; }
+        .demo-act-row.act-mid { border-left-color: #fbbf24; }
+        .demo-act-row.act-mid .demo-act-simbolo,
+        .demo-act-row.act-mid .demo-act-calif { color: #fbbf24; }
+        .demo-act-row.act-miss { border-left-color: #ef4444; }
+        .demo-act-row.act-miss .demo-act-simbolo,
+        .demo-act-row.act-miss .demo-act-calif { color: #ef4444; }
+        .demo-act-row.act-miss .demo-act-calif { font-size: 0.85rem; font-weight: 600; }
         .demo-card-actividades-empty {
             color: rgba(255,255,255,0.4);
             font-style: italic;
@@ -2878,6 +2911,15 @@
             keyHandler: null
         };
 
+        function escapeHtmlDemo(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         function simboloCalificacion(cal) {
             if (cal == null) return { simbolo: '✗', clase: 'act-miss', estado: 'Sin calificar' };
             if (cal >= 9) return { simbolo: '✓', clase: 'act-ok', estado: String(cal) };
@@ -2976,11 +3018,16 @@
                 if (demoState.actividadesGrupo.length === 0) {
                     actividadesHTML = `<div class="demo-card-actividades-empty">Sin actividades registradas</div>`;
                 } else {
-                    actividadesHTML = `<div class="demo-card-actividades-grid">` +
+                    actividadesHTML = `<div class="demo-card-actividades-lista">` +
                         demoState.actividadesGrupo.map(act => {
-                            const s = simboloCalificacion(calMap[act._id]);
-                            const titulo = `${act.titulo}: ${s.estado}`;
-                            return `<span class="demo-act ${s.clase}" title="${titulo.replace(/"/g, '&quot;')}">${s.simbolo}</span>`;
+                            const cal = calMap[act._id];
+                            const s = simboloCalificacion(cal);
+                            const calTexto = (cal == null) ? 'S/C' : cal;
+                            return `<div class="demo-act-row ${s.clase}" title="${escapeHtmlDemo(act.titulo)}">
+                                <span class="demo-act-simbolo">${s.simbolo}</span>
+                                <span class="demo-act-titulo">${escapeHtmlDemo(act.titulo)}</span>
+                                <span class="demo-act-calif">${calTexto}</span>
+                            </div>`;
                         }).join('') +
                         `</div>`;
                 }
@@ -2990,8 +3037,8 @@
                         <div class="demo-card-header">
                             <div class="demo-card-numero">${alumno.numeroLista || '-'}</div>
                             <div>
-                                <div class="demo-card-nombre">${alumno.nombre}</div>
-                                <div class="demo-card-apellidos">${alumno.apellidos}</div>
+                                <div class="demo-card-nombre">${escapeHtmlDemo(alumno.nombre)}</div>
+                                <div class="demo-card-apellidos">${escapeHtmlDemo(alumno.apellidos)}</div>
                             </div>
                         </div>
                         <div class="demo-card-xp-section">
