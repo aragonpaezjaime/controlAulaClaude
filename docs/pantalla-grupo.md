@@ -11,11 +11,11 @@ URL: `/pantalla-grupo.html?grupo=<grupoId>` (obligatorio).
 ┌───────────────────────────────────────────────────────────┐
 │  Header: nombre del grupo │ sesiones │ fecha │ ⛶ FS       │
 ├──────────────────┬──────────────────┬─────────────────────┤
-│  Top 3 XP        │  Salud del Grupo │  Avance en          │
-│  (podio)         │  (HP gauge)      │  Actividades        │
-│                  │                  │                     │
-│  Ranking 4-10    │  Datos para      │  Asistencia         │
-│  (lista)         │  Reflexionar     │  (resumen)          │
+│  Top 3 XP        │  Top Salidas     │  Avance en          │
+│  (podio)         │  (top 10)        │  Actividades        │
+│                  │  Tiempo Fuera    │                     │
+│  Ranking 4-10    │  (top 10)        │  Asistencia         │
+│  (lista)         │  Datos Reflexión │  (resumen)          │
 └──────────────────┴──────────────────┴─────────────────────┘
 ```
 
@@ -26,7 +26,10 @@ URL: `/pantalla-grupo.html?grupo=<grupoId>` (obligatorio).
 - **Ranking 4–10**: lista de los siguientes 7.
 
 ### Columna central
-- **Salud del Grupo**: gauge circular SVG con HP promedio.
+- **🚪 Top Salidas**: top 10 alumnos con más salidas del semestre (lista
+  estilo ranking; los 3 primeros con borde dorado/plata/bronce).
+- **⏱️ Tiempo Total Fuera**: top 10 alumnos por minutos acumulados fuera
+  del aula (formato `Nm` o `Hh Mm`).
 - **Datos para Reflexionar**: lista narrativa de datos destacados.
 
 ### Columna derecha
@@ -49,6 +52,7 @@ URL: `/pantalla-grupo.html?grupo=<grupoId>` (obligatorio).
 | `GET /api/actividades/grupo/:grupoId` | Actividades del grupo |
 | `GET /api/asistencia/grupo/:grupoId/tabla?fechaInicio=...&fechaFin=...` | Matriz de asistencia para resumen |
 | `GET /api/actividades/:actividadId/estadisticas` | Por cada actividad, sus stats |
+| `GET /api/salidas/informe/:grupoId?desde=...&hasta=...` | Informe por alumno con `totalSalidas` y `duracionTotal` (min) para los paneles de salidas |
 
 El rango de asistencia va de `inicioSemestre` hasta `hoy`.
 
