@@ -693,13 +693,11 @@
                             <span class="alumno-nombre">${alumno.nombreCompleto}</span>
                         </div>
                         <div>
-                            <input type="number"
+                            <input type="text"
+                                   inputmode="decimal"
                                    class="calificacion-input"
                                    data-alumno-id="${alumno._id}"
                                    value="${calificacionActual}"
-                                   min="0"
-                                   max="15"
-                                   step="0.5"
                                    placeholder="0-10"
                                    oninput="calcularXPTiempoReal('${alumno._id}', this.value)">
                         </div>
